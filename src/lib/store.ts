@@ -1,5 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
+import { cache } from "react";
 import { defaultStoreData, type Mattress, type StoreData } from "@/lib/catalog";
 import {
   LEGACY_PHOTOS,
@@ -111,9 +112,10 @@ function withUltimateLayers(p: Mattress): Mattress {
   return { ...p, layers: fresh.layers, options: fresh.options, features: fresh.features, shortDescription: fresh.shortDescription, longDescription: fresh.longDescription };
 }
 
-export async function getStoreData(): Promise<StoreData> {
+// Share one catalogue read across Server Components rendering the same request.
+export const getStoreData = cache(async (): Promise<StoreData> => {
   return upgrade(await readStoreData());
-}
+});
 
 async function readStoreData(): Promise<StoreData> {
   if (hasDb()) {

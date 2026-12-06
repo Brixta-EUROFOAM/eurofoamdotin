@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import layersPhoto from "../../../public/home/ultimate/ultimate-layers.webp";
 import s from "./UltimateReveal.module.css";
 
 /*
@@ -18,7 +19,7 @@ import s from "./UltimateReveal.module.css";
 
 type Film = { src: string; closed: string; open: string; w: number; h: number; bg: string };
 
-const PHOTO = { src: "/home/ultimate/ultimate-layers.webp", w: 1000, h: 1000, bg: "#e9e1d9" };
+const PHOTO = { src: layersPhoto.src, w: layersPhoto.width, h: layersPhoto.height, bg: "#e9e1d9" };
 
 // the earlier film (orange label) is still in public/home/ultimate/ if you want it back:
 // { src: "/home/ultimate/ultimate-open.mp4", closed: "/home/ultimate/ultimate-closed.webp",
