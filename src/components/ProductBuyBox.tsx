@@ -8,35 +8,36 @@ import { useLocation, PinMessage } from "@/components/store/LocationProvider";
 import WishlistButton from "@/components/WishlistButton";
 import { IconMoon, IconRupee, IconShield, IconTruck } from "@/components/store/Icons";
 import { money, type Mattress } from "@/lib/catalog";
-import { SIZE_GROUPS, groupsOf, parseCustom, type SizeRow, type Sizing } from "@/lib/sizes";
+import { groupsOf, parseCustom, type SizeRow, type Sizing } from "@/lib/sizes";
 import SizePicker from "@/components/store/SizePicker";
 import { OPTIONS_EVENT, type OptionsDetail } from "@/lib/option-photos";
-import { mattressPrice } from "@/lib/mattress-pricing";
+import { configuredMattressPrice, mattressPrice } from "@/lib/mattress-pricing";
 
 type Props = {
   mattress: Mattress;
   trialNights: number;
   warranty: string;
   sizing: Sizing;
+  initialSize: string;
+  initialHeight: string;
+  initialConfirmed: boolean;
+  initiallyOpenPicker: boolean;
   /* Razorpay keys are set: checkout offers "Pay online" too */
   onlinePay?: boolean;
 };
 
-function defaultSize(rows: SizeRow[]) {
-  const q = SIZE_GROUPS.find((g) => g.id === "Queen")!.common;
-  return (rows.find((r) => r.length === q[0] && r.width === q[1]) || rows[Math.min(2, rows.length - 1)] || rows[0])?.label;
-}
-
-export default function ProductBuyBox({ mattress, trialNights, warranty, sizing, onlinePay = false }: Props) {
+export default function ProductBuyBox({
+  mattress, trialNights, warranty, sizing, initialSize, initialHeight, initialConfirmed, initiallyOpenPicker, onlinePay = false,
+}: Props) {
   const router = useRouter();
   const { addItem } = useCart();
   const { info, eta, pin, check, loading, askOnce } = useLocation();
-  const [size, setSize] = useState(() => defaultSize(mattress.sizes as SizeRow[]));
+  const [size, setSize] = useState(initialSize);
   const [customAdd, setCustomAdd] = useState(0);
-  const [confirmed, setConfirmed] = useState(false);
-  const [picker, setPicker] = useState<{ open: boolean; group?: string; then?: "add" | "buy" }>({ open: false });
+  const [confirmed, setConfirmed] = useState(initialConfirmed);
+  const [picker, setPicker] = useState<{ open: boolean; group?: string; then?: "add" | "buy" }>({ open: initiallyOpenPicker });
   const groups = useMemo(() => groupsOf(mattress.sizes as SizeRow[]), [mattress.sizes]);
-  const [height, setHeight] = useState(mattress.heights[0]?.label);
+  const [height, setHeight] = useState(initialHeight);
   const [picked, setPicked] = useState<Record<string, string>>(() =>
     Object.fromEntries((mattress.options || []).map((o) => [o.id, o.choices[0]?.label]))
   );
@@ -52,21 +53,6 @@ export default function ProductBuyBox({ mattress, trialNights, warranty, sizing,
     const detail: OptionsDetail = { slug: mattress.slug, picked };
     window.dispatchEvent(new CustomEvent(OPTIONS_EVENT, { detail }));
   }, [mattress.slug, picked]);
-  // ?variant=true opens the size chooser straight away (link it from ads, WhatsApp…)
-  // ?size=…&height=… (from the compare page) picks that size and height
-  useEffect(() => {
-    const q = new URLSearchParams(window.location.search);
-    if (q.get("variant") === "true") setPicker({ open: true });
-    const s = q.get("size");
-    if (s && mattress.sizes.some((r) => r.label === s)) {
-      setSize(s);
-      setConfirmed(true);
-    }
-    const h = q.get("height");
-    if (h && mattress.heights.some((r) => r.label === h)) setHeight(h);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
   // Sticky buy bar once the main button scrolls away.
   useEffect(() => {
     const el = ctaRef.current;
@@ -76,13 +62,10 @@ export default function ProductBuyBox({ mattress, trialNights, warranty, sizing,
     return () => io.disconnect();
   }, []);
 
-  const sizeRow = mattress.sizes.find((s) => s.label === size) || (parseCustom(size || "") ? { label: size!, priceAdd: customAdd } : undefined);
   const sizeGroup = (mattress.sizes as SizeRow[]).find((s) => s.label === size)?.group || (parseCustom(size || "") ? "Custom" : "");
-  const heightRow = mattress.heights.find((h) => h.label === height);
   const optionRows = (mattress.options || []).map((o) => o.choices.find((c) => c.label === picked[o.id]) || o.choices[0]);
   const variant = optionRows.map((c) => c?.label).filter(Boolean).join(" · ");
-  const unit = mattressPrice(mattress, size || "", height || "", variant, sizing.customFee) ??
-    (mattress.basePrice + (sizeRow?.priceAdd || 0) + (heightRow?.priceAdd || 0) + optionRows.reduce((s, c) => s + (c?.priceAdd || 0), 0));
+  const unit = configuredMattressPrice(mattress, size, height, optionRows, sizing.customFee, customAdd);
 
   const item = useMemo(
     () => ({

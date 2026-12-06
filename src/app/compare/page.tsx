@@ -79,6 +79,7 @@ export default async function ComparePage() {
               Pick your bed size once and see what each one costs in it. Below that, only what&apos;s actually different
               between them.
             </p>
+            <p>Comparing another brand? <Link className="g-link" href="/mattress-check">Send us the mattress link</Link> and we’ll read the listing with you.</p>
           </div>
         </header>
 

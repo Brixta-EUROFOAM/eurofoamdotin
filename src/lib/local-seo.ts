@@ -1,6 +1,6 @@
 import type { Mattress, SiteSettings } from "@/lib/catalog";
 import { BUSINESS } from "@/lib/business";
-import { organizationLd, productLd, websiteLd } from "@/lib/seo";
+import { organizationLd, productLd, websiteLd, type SelectedMattressOffer } from "@/lib/seo";
 import { siteUrl } from "@/lib/public-url";
 import { phoneLink } from "@/lib/contact";
 
@@ -61,9 +61,9 @@ export function localBusinessLd(site: SiteSettings) {
 }
 
 /* Add only specs present in the actual product catalogue. Unknown is not 'No'. */
-export function enhancedProductLd(p: Mattress) {
+export function enhancedProductLd(p: Mattress, selected?: SelectedMattressOffer) {
   const props = [
-    { "@type": "PropertyValue", name: "Thickness options", value: p.heights.map((h) => h.label).join(", ") },
+    { "@type": "PropertyValue", name: selected ? "Thickness" : "Thickness options", value: selected?.height ?? p.heights.map((h) => h.label).join(", ") },
     { "@type": "PropertyValue", name: "Comfort", value: p.firmness },
     ...p.layers.flatMap((l) => [
       ...(l.density?.trim() ? [{ "@type": "PropertyValue", name: `${l.name} density`, value: l.density }] : []),
@@ -71,8 +71,9 @@ export function enhancedProductLd(p: Mattress) {
     ]),
     ...(BUSINESS.warrantyYears[p.slug] ? [{ "@type": "PropertyValue", name: "Warranty", value: `${BUSINESS.warrantyYears[p.slug]} years` }] : []),
   ];
-  return { ...productLd(p), "@id": siteUrl(`/mattresses/${p.slug}#product`),
-    mainEntityOfPage: siteUrl(`/mattresses/${p.slug}`),
+  const product = productLd(p, selected);
+  return { ...product, "@id": `${product.offers.url}#product`,
+    mainEntityOfPage: product.offers.url,
     additionalProperty: props,
   };
 }

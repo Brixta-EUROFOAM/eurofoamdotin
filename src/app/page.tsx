@@ -24,11 +24,11 @@ import LocalAnswers from "@/components/store/LocalAnswers";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: { absolute: "GADDA Mattresses Online | Assam & Meghalaya" },
-  description: "Shop GADDA Regular, Pro and Ultimate mattresses. Compare firmness, foam layers, sizes and prices. Delivery to eligible PIN codes in Assam and Meghalaya.",
+  description: "Shop GADDA mattresses in Assam and Meghalaya or send us any mattress listing. We’ll check what’s inside, the delivered price for your size and the return terms.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "GADDA Mattresses Online | Assam & Meghalaya",
-    description: "Three GADDA mattress constructions, transparent specifications and PIN-based delivery in Assam and Meghalaya.",
+    description: "Send GADDA any mattress listing. We’ll check what’s inside, what your size costs delivered, and the return terms.",
     url: "/",
   },
   twitter: { title: "GADDA Mattresses Online | Assam & Meghalaya" },
@@ -69,11 +69,15 @@ export default async function Home() {
                 <Highlight text={site.heroTitle || "Buy a Mattress, not ==Bullsh#*t.=="} />
               </h1>
               <p className="g-lede">{t("heroLede")}</p>
+              <p>Already found a mattress? Send us the link or a screenshot. We’ll check the layers, delivered price and return terms.</p>
               <div className="g-hero-cta">
-                <Link href="/mattresses" className="g-btn g-btn--orange">
+                <Link href="/mattress-check" className="g-btn g-btn--orange">
+                  Send us the mattress link
+                </Link>
+                <Link href="/mattresses" className="g-btn g-btn--ghost">
                   {sentence(site.primaryCtaLabel) || "Shop mattresses"}
                 </Link>
-                <Link href="/sleep-quiz" className="g-btn g-btn--ghost">
+                <Link href="/sleep-quiz" className="g-link">
                   {sentence(site.secondaryCtaLabel) || "Find my match"}
                 </Link>
               </div>
