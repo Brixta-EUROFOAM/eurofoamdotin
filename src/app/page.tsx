@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { headers } from "next/headers";
+import jargonPhoto from "../../public/home/mattress-jargon.webp";
+import gaddaPhoto from "../../public/home/vs-gadda.webp";
 import Footer from "@/components/Footer";
 import Header from "@/components/Header";
 import ProductCard from "@/components/ProductCard";
@@ -188,11 +190,11 @@ export default async function Home() {
                 <h3>{t("vsThemTitle")}</h3>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src="/home/mattress-jargon.png"
+                  src={jargonPhoto.src}
                   alt="A tall stack of mattresses with labels like AI Sleep Tech, 15 Layers, Cooling Gel Matrix and Max Pro Ultra+"
                   loading="lazy"
-                  width={907}
-                  height={801}
+                  width={jargonPhoto.width}
+                  height={jargonPhoto.height}
                 />
                 <ul className="g-vs-list" style={{ color: "var(--g-ink-2)" }}>
                   {["vsThem1", "vsThem2", "vsThem3"].map((k) =>
@@ -212,10 +214,10 @@ export default async function Home() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     className="g-pv"
-                    src="/home/vs-gadda.webp"
+                    src={gaddaPhoto.src}
                     alt="Corner of a GADDA mattress on a wooden bed, with its label: GADDA, made in India by UMADUTT INDUSTRIES"
-                    width={1200}
-                    height={900}
+                    width={gaddaPhoto.width}
+                    height={gaddaPhoto.height}
                     loading="lazy"
                     decoding="async"
                   />
