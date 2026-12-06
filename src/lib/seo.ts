@@ -46,26 +46,37 @@ export function websiteLd() {
   };
 }
 
-export function productLd(p: Mattress) {
-  const prices = p.sizes.flatMap((s) => p.heights.map((h) => mattressPrice(p, s.label, h.label) ?? (p.basePrice + s.priceAdd + h.priceAdd)));
+export type SelectedMattressOffer = { size: string; height: string; price: number };
+
+export function productLd(p: Mattress, selected?: SelectedMattressOffer) {
+  const url = new URL(siteUrl(`/mattresses/${p.slug}`));
+  if (selected) {
+    url.searchParams.set("size", selected.size);
+    url.searchParams.set("height", selected.height);
+  }
+  const prices = selected ? [] : p.sizes.flatMap((s) => p.heights.map((h) =>
+    mattressPrice(p, s.label, h.label) ?? (p.basePrice + s.priceAdd + h.priceAdd),
+  ));
   return {
     "@context": "https://schema.org",
     "@type": "Product",
-    name: p.name,
+    name: selected ? `${p.name} — ${selected.size}, ${selected.height}` : p.name,
     description: p.shortDescription,
     image: [abs(p.image)],
-    sku: p.slug,
+    ...(!selected ? { sku: p.slug } : { size: selected.size }),
     brand: { "@type": "Brand", name: BUSINESS.brand },
     category: "Mattresses",
     countryOfOrigin: BUSINESS.countryOfOrigin,
     offers: {
-      "@type": "AggregateOffer",
+      ...(selected ? { "@type": "Offer", price: selected.price } : {
+        "@type": "AggregateOffer",
+        lowPrice: prices.length ? Math.min(...prices) : p.basePrice,
+        highPrice: prices.length ? Math.max(...prices) : p.basePrice,
+        offerCount: prices.length,
+      }),
       priceCurrency: "INR",
-      lowPrice: Math.min(...prices),
-      highPrice: Math.max(...prices),
-      offerCount: prices.length,
       availability: "https://schema.org/InStock",
-      url: siteUrl(`/mattresses/${p.slug}`),
+      url: url.toString(),
       seller: { "@type": "Organization", name: BUSINESS.legalName },
       hasMerchantReturnPolicy: {
         "@type": "MerchantReturnPolicy",

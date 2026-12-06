@@ -13,10 +13,10 @@ import HindiNote from "@/components/store/HindiNote";
 import Faq from "@/components/store/Faq";
 import Reviews from "@/components/store/Reviews";
 import { money } from "@/lib/catalog";
-import { mattressPrice } from "@/lib/mattress-pricing";
+import { configuredMattressPrice, mattressPrice } from "@/lib/mattress-pricing";
 import { getProduct, getStoreData } from "@/lib/store";
 import { BUSINESS, warrantyLabel } from "@/lib/business";
-import { getSizing, groupsOf, toCm, type SizeRow } from "@/lib/sizes";
+import { getSizing, groupsOf, SIZE_GROUPS, toCm, type SizeRow } from "@/lib/sizes";
 import { swatchFor } from "@/lib/content";
 import { breadcrumbLd } from "@/lib/seo";
 import { enhancedProductLd } from "@/lib/local-seo";
@@ -26,9 +26,9 @@ import { razorpayReady } from "@/lib/razorpay";
 
 export const dynamic = "force-dynamic";
 
-type Params = { params: Promise<{ slug: string }> };
+type Props = PageProps<"/mattresses/[slug]">;
 
-export async function generateMetadata({ params }: Params): Promise<Metadata> {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProduct(slug);
   if (!p) return { title: "Mattress not found" };
@@ -41,7 +41,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
-export default async function ProductPage({ params }: Params) {
+function firstParam(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+export default async function ProductPage({ params, searchParams }: Props) {
   const { slug } = await params;
   const mattress = await getProduct(slug);
   if (!mattress) notFound();
@@ -52,7 +56,21 @@ export default async function ProductPage({ params }: Params) {
   const mine = reviews.filter((r) => r.product?.toLowerCase().includes(mattress.name.toLowerCase()));
   const warranty = warrantyLabel(mattress.slug);
   const sizing = getSizing(site);
-  const sizeGroups = groupsOf(mattress.sizes as SizeRow[]);
+  const rows = mattress.sizes as SizeRow[];
+  const sizeGroups = groupsOf(rows);
+  const query = await searchParams;
+  const requestedSize = rows.find((row) => row.label === firstParam(query.size));
+  const requestedHeight = mattress.heights.find((row) => row.label === firstParam(query.height));
+  const queen = SIZE_GROUPS.find((group) => group.id === "Queen")!.common;
+  const defaultSize = rows.find((row) => row.length === queen[0] && row.width === queen[1]) ?? rows[Math.min(2, rows.length - 1)];
+  const size = requestedSize?.label ?? defaultSize?.label ?? "";
+  const height = requestedHeight?.label ?? mattress.heights[0]?.label ?? "";
+  const initiallyOpenPicker = firstParam(query.variant) === "true";
+  const selectedOffer = (requestedSize || requestedHeight) && size && height ? {
+    size,
+    height,
+    price: configuredMattressPrice(mattress, size, height, (mattress.options ?? []).map((option) => option.choices[0]), sizing.customFee),
+  } : undefined;
   const phone = phoneLink(site.phone);
   const email = realEmail(site.email);
   const maxPrice = Math.max(...mattress.sizes.flatMap((s) =>
@@ -69,7 +87,7 @@ export default async function ProductPage({ params }: Params) {
       <JsonLd
         nonce={nonce}
         data={[
-          enhancedProductLd(mattress),
+          enhancedProductLd(mattress, selectedOffer),
           breadcrumbLd([
             { name: "Home", path: "/" },
             { name: "Mattresses", path: "/mattresses" },
@@ -92,7 +110,18 @@ export default async function ProductPage({ params }: Params) {
           </nav>
           <div className="g-pdp">
             <ProductGallery mattress={mattress} trialNights={BUSINESS.trialNights} customSizes={sizing.customEnabled} />
-            <ProductBuyBox mattress={mattress} trialNights={BUSINESS.trialNights} warranty={warranty} sizing={sizing} onlinePay={razorpayReady()} />
+            <ProductBuyBox
+              key={JSON.stringify([mattress.slug, requestedSize?.label, requestedHeight?.label, initiallyOpenPicker])}
+              mattress={mattress}
+              trialNights={BUSINESS.trialNights}
+              warranty={warranty}
+              sizing={sizing}
+              initialSize={size}
+              initialHeight={height}
+              initialConfirmed={Boolean(requestedSize)}
+              initiallyOpenPicker={initiallyOpenPicker}
+              onlinePay={razorpayReady()}
+            />
           </div>
         </div>
 

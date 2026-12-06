@@ -81,6 +81,9 @@ export default async function Footer() {
           <h2>Help</h2>
           <ul>
             <li>
+              <Link href="/mattress-check">Send a mattress link</Link>
+            </li>
+            <li>
               <Link href="/contact">Contact us</Link>
             </li>
             <li>

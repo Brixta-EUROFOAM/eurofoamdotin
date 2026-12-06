@@ -5,7 +5,7 @@ import { useConsent } from "@/components/store/ConsentProvider";
 import TurnstileWidget from "@/components/store/TurnstileWidget";
 import { getAcquisition } from "@/lib/acquisition-client";
 
-export default function CallbackForm() {
+export default function CallbackForm({ mattressCheck = false }: { mattressCheck?: boolean }) {
   const { marketing } = useConsent();
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
@@ -45,7 +45,7 @@ export default function CallbackForm() {
 
   return (
     <form className="g-card-flat" style={{ display: "grid", gap: 14 }} onSubmit={submit}>
-      <h2 className="g-h3">Request a call back</h2>
+      <h2 className="g-h3">{mattressCheck ? "Send a link and request a call" : "Request a call back"}</h2>
       <div className="g-row-2">
         <label className="g-field">
           <span>Name</span>
@@ -66,8 +66,13 @@ export default function CallbackForm() {
         </select>
       </label>
       <label className="g-field">
-        <span>What would you like to talk about? (optional)</span>
-        <textarea name="message" maxLength={600} />
+        <span>{mattressCheck ? "Mattress listing, size and delivery PIN code" : "What would you like to talk about? (optional)"}</span>
+        <textarea
+          name="message"
+          maxLength={600}
+          required={mattressCheck}
+          placeholder={mattressCheck ? "Paste the link or tell us you have a screenshot." : undefined}
+        />
       </label>
       <input name="website" className="g-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <small style={{ color: "var(--g-ink-3)" }}>We use your number only to call you back about this request.</small>

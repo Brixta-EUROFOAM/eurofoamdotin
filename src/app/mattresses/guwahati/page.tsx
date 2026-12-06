@@ -8,13 +8,10 @@ import { breadcrumbLd, faqLd } from "@/lib/seo";
 import { getStoreData } from "@/lib/store";
 import { money } from "@/lib/catalog";
 import { mattressPrice } from "@/lib/mattress-pricing";
-import { BUSINESS } from "@/lib/business";
-
-
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Mattresses in Guwahati | GADDA",
-  description: "Shop Regular, Pro and Ultimate mattresses in Guwahati. Compare prices, sizes, foam density and delivery eligibility by PIN code.",
+  title: "Mattresses in Guwahati: Prices & Delivery",
+  description: "Compare Guwahati mattress prices for the same queen size and thickness. Check delivery by PIN code and send GADDA any listing for a second opinion.",
   alternates: { canonical: "/mattresses/guwahati" },
   openGraph: { title: "Mattresses in Guwahati | GADDA", description: "GADDA mattress sizes, specifications, pricing and PIN-based delivery checks for Guwahati, Assam.", url: "/mattresses/guwahati" },
   twitter: { card: "summary_large_image" },
@@ -50,8 +47,11 @@ export default async function GuwahatiMattressesPage() {
       <header className="g-page-head"><div className="g-wrap">
         <nav aria-label="Breadcrumb"><ol className="g-crumbs"><li><Link href="/">Home</Link></li><li><Link href="/mattresses">Mattresses</Link></li><li aria-current="page">Guwahati</li></ol></nav>
         <h1 className="g-h1">Mattresses in Guwahati, Assam</h1>
-        <p className="g-lede">GADDA offers Regular, Pro and Ultimate mattresses online for customers searching in Guwahati. Compare the published layer construction, exact bed sizes, starting prices and trial terms before ordering. Delivery serviceability and timing depend on your PIN code; check that on each product page.</p>
-        <Link className="g-btn g-btn--orange" href="/mattresses">Shop mattresses</Link>
+        <p className="g-lede">Compare mattresses by exact size, thickness and price before you order in Guwahati. Enter your delivery PIN code on the product page to see whether we can deliver and get an estimated window.</p>
+        <div className="g-hero-cta">
+          <Link className="g-btn g-btn--orange" href={hasComparison ? "#equal-size-prices" : "/mattresses"}>Compare mattress prices</Link>
+          <Link className="g-btn g-btn--ghost" href="/mattress-check">Send us a mattress listing</Link>
+        </div>
       </div></header>
       <section className="g-section"><div className="g-wrap">
         <h2 className="g-h2">Which GADDA mattress should I compare?</h2>
@@ -68,10 +68,10 @@ export default async function GuwahatiMattressesPage() {
       {hasComparison ? (
         <section className="g-section" aria-labelledby="equal-size-prices"><div className="g-wrap">
           <h2 className="g-h2" id="equal-size-prices">Foam gadda price in Guwahati: compare the same size</h2>
-          <p className="g-lede">Searching for a queen-size gadda price or an 8-inch foam mattress? These are current base-configuration prices for the same Queen 75 × 60 in size and 8-inch thickness. Optional layers change the amount.</p>
+          <p className="g-lede">These prices are for a 75 × 60-inch queen mattress, 8 inches thick. If your bed measures 72 × 60 inches, select that exact size on the product page. Optional layers change the price.</p>
           <div className="g-chart"><table>
             <caption>Comparable GADDA prices for Queen 75 × 60 in, 8-inch, no upgrades</caption>
-            <thead><tr><th scope="col">Model</th><th scope="col">Support / feel</th><th scope="col">Price, including GST and delivery allowance</th><th scope="col">Next step</th></tr></thead>
+            <thead><tr><th scope="col">Model</th><th scope="col">Firmness</th><th scope="col">Price with GST and delivery</th><th scope="col">Next step</th></tr></thead>
             <tbody>{sameSize.map(({ product, total }) => (
               <tr key={product.slug}><th scope="row">{product.name}</th><td>{product.firmness}</td><td>{money(total!)}</td><td><Link href={`/mattresses/${product.slug}?size=${encodeURIComponent(referenceSize)}&height=${encodeURIComponent(referenceHeight)}`}>Choose size &amp; check delivery</Link></td></tr>
             ))}</tbody>
@@ -80,18 +80,10 @@ export default async function GuwahatiMattressesPage() {
           <p><Link className="g-btn g-btn--orange" href="/sleep-quiz#sleepmatch">Find the right feel</Link> <Link className="g-link" href="/compare">Explore all configurations</Link></p>
         </div></section>
       ) : null}
-      <section className="g-section g-section--cream"><div className="g-wrap">
-        <h2 className="g-h2">What should I check against traditional and online mattress brands?</h2>
-        <p>Different manufacturers publish different construction details. A reliable comparison requires checking each specific model's density, verified edge support, cover construction, delivery charges, trial terms and actual size. Generic claims about all traditional or online brands are not evidence of their real product specifications.</p>
-        <div className="g-chart"><table><caption>Verification checklist, not unsupported competitor performance claims</caption><thead><tr>
-          <th scope="col">Criterion</th><th scope="col">GADDA catalogue</th><th scope="col">Traditional / legacy mattress</th><th scope="col">Generic online foam mattress</th>
-        </tr></thead><tbody>
-          <tr><th scope="row">Core density</th><td>Pro 32D HR; Ultimate 40D HR</td><td>Verify model specification</td><td>Verify model specification</td></tr>
-          <tr><th scope="row">Edge reinforcement</th><td>Not yet independently documented</td><td>Verify model specification</td><td>Verify model specification</td></tr>
-          <tr><th scope="row">Glue / inspection zip</th><td>Not verified; do not assume</td><td>Verify model specification</td><td>Verify model specification</td></tr>
-          <tr><th scope="row">Delivered price</th><td>Shown by selected size and PIN</td><td>Request all-inclusive quote</td><td>Check checkout total</td></tr>
-          <tr><th scope="row">Trial terms</th><td>{BUSINESS.trialNights}-night policy, subject to terms</td><td>Read model-specific terms</td><td>Read model-specific terms</td></tr>
-        </tbody></table></div>
+      <section className="g-section g-section--cream"><div className="g-wrap g-prose">
+        <h2 className="g-h2">Comparing a Guwahati shop quote with an online listing?</h2>
+        <p>Ask both sellers to quote the same length, width and thickness, including GST and delivery to your PIN code. Ask for each foam layer’s material, thickness and density. Check whether someone will pick up a return at your address and what that costs, especially for a custom size.</p>
+        <p>Have a listing or a screenshot of a quote? <Link href="/mattress-check">Send it to GADDA for a second opinion</Link>. We’ll tell you what’s documented and what you still need to ask the seller.</p>
       </div></section>
       <section className="g-section"><div className="g-wrap g-prose" style={{maxWidth:920}}>
         <h2 className="g-h2">Guwahati mattress buying questions</h2>

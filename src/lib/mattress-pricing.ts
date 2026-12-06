@@ -1,4 +1,4 @@
-import type { Mattress } from "@/lib/catalog";
+import type { Mattress, MattressOptionChoice } from "@/lib/catalog";
 import { LENGTHS, SIZE_GROUPS, parseCustom } from "@/lib/sizes";
 
 /* Prices are rupees. Factory prices and upgrades are ALREADY GST-inclusive.
@@ -17,6 +17,22 @@ const TIERS: Record<string, { baseInches: number; rate: number; extraTwoInches: 
 };
 
 export function hasAreaPricing(slug: string) { return Boolean(TIERS[slug]); }
+
+export function configuredMattressPrice(
+  mattress: Mattress,
+  size: string,
+  height: string,
+  choices: (MattressOptionChoice | undefined)[],
+  customFee: number,
+  customAdd = 0,
+) {
+  const variant = choices.map((choice) => choice?.label).filter(Boolean).join(" · ");
+  const sizeAdd = mattress.sizes.find((row) => row.label === size)?.priceAdd ?? (parseCustom(size) ? customAdd : 0);
+  const heightAdd = mattress.heights.find((row) => row.label === height)?.priceAdd ?? 0;
+  const optionsAdd = choices.reduce((total, choice) => total + (choice?.priceAdd ?? 0), 0);
+  return mattressPrice(mattress, size, height, variant, customFee) ??
+    (mattress.basePrice + sizeAdd + heightAdd + optionsAdd);
+}
 
 export function mattressPrice(
   p: Mattress, size: string, height: string, variant = "", customFee = 1000,
