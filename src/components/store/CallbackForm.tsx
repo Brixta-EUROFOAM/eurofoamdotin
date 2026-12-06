@@ -66,8 +66,13 @@ export default function CallbackForm({ mattressCheck = false }: { mattressCheck?
         </select>
       </label>
       <label className="g-field">
-        <span>{mattressCheck ? "Listing link, mattress size and delivery PIN code" : "What would you like to talk about? (optional)"}</span>
-        <textarea name="message" maxLength={600} required={mattressCheck} />
+        <span>{mattressCheck ? "Mattress listing, size and delivery PIN code" : "What would you like to talk about? (optional)"}</span>
+        <textarea
+          name="message"
+          maxLength={600}
+          required={mattressCheck}
+          placeholder={mattressCheck ? "Paste the link or tell us you have a screenshot." : undefined}
+        />
       </label>
       <input name="website" className="g-hp" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <small style={{ color: "var(--g-ink-3)" }}>We use your number only to call you back about this request.</small>
