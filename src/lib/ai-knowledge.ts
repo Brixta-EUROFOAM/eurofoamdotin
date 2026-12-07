@@ -37,6 +37,7 @@ export async function aiKnowledge(full: boolean) {
     "",
     "## Important pages",
     `- [Send a mattress listing to GADDA for a pre-purchase check](${href("/mattress-check")})`,
+    `- [Wakefit Classic 8-inch queen listing check and same-size GADDA Pro comparison](${href("/guides/wakefit-classic-mattress-listing-check")})`,
     `- [Mattresses in Guwahati](${href("/mattresses/guwahati")})`,
     `- [All mattresses](${href("/mattresses")})`,
     `- [Compare products](${href("/compare")})`,

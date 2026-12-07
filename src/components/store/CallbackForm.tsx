@@ -4,9 +4,10 @@ import { useState, type FormEvent } from "react";
 import { useConsent } from "@/components/store/ConsentProvider";
 import TurnstileWidget from "@/components/store/TurnstileWidget";
 import { getAcquisition } from "@/lib/acquisition-client";
+import { trackGa4Interaction } from "@/lib/ga4-client";
 
 export default function CallbackForm({ mattressCheck = false }: { mattressCheck?: boolean }) {
-  const { marketing } = useConsent();
+  const { analytics, marketing } = useConsent();
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -24,13 +25,17 @@ export default function CallbackForm({ mattressCheck = false }: { mattressCheck?
         body: JSON.stringify({ ...Object.fromEntries(f.entries()), turnstileToken, acquisition: getAcquisition(marketing) }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || "Couldn't send that. Try again.");
+      if (!res.ok || data.ok !== true) throw new Error(data.error || "Couldn't send that. Try again.");
       setState("done");
     } catch (err) {
       setError((err as Error).message);
       setTurnstileToken("");
       setTurnstileRun(x => x + 1);
       setState("idle");
+      return;
+    }
+    if (analytics && mattressCheck) {
+      try { trackGa4Interaction("mattress_check_submit", {}); } catch { /* Analytics must not affect the request. */ }
     }
   }
 

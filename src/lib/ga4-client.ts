@@ -36,6 +36,9 @@ export function trackGa4Interaction(type: string, extra: Record<string, unknown>
     case "pincode_check":
       window.gtag("event", "delivery_pincode_check", { send_to: ID, serviceable: extra.ok === true });
       break;
+    case "mattress_check_submit":
+      window.gtag("event", "generate_lead", { send_to: ID, method: "mattress_check_callback" });
+      break;
   }
 }
 
