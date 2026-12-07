@@ -34,6 +34,15 @@ export function configuredMattressPrice(
     (mattress.basePrice + sizeAdd + heightAdd + optionsAdd);
 }
 
+export function standardMattressOffer(mattress: Mattress, size: string, height: string, customFee: number) {
+  if (!mattress.sizes.some((row) => row.label === size) || !mattress.heights.some((row) => row.label === height)) return null;
+  const choices = (mattress.options ?? []).map((option) => option.choices[0]);
+  return {
+    href: `/mattresses/${mattress.slug}?${new URLSearchParams({ size, height })}`,
+    price: configuredMattressPrice(mattress, size, height, choices, customFee),
+  };
+}
+
 export function mattressPrice(
   p: Mattress, size: string, height: string, variant = "", customFee = 1000,
 ): number | null {

@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 };
 
 const BEDS = [
-  { t: "Box / storage bed", b: "Measure inside the raised edge. Check the lid still opens with the mattress height you pick — 6 inch is safest." },
+  { t: "Box / storage bed", b: "Measure inside the raised edge. Check whether the storage lid can still open with the mattress height you choose." },
   { t: "Wooden cot or plain frame", b: "Measure between the inner edges of the side rails, at both ends. Use the smaller number." },
   { t: "Diwan or day bed", b: "Usually a Single (72 × 30 or 72 × 36) or a narrow Double. Measure it — older diwans can be narrower; Custom covers that." },
   { t: "On the floor", b: "Any size works. Pick by who sleeps on it: Single for one, Queen for two." },
@@ -65,7 +65,7 @@ export default async function SizeGuidePage() {
               <h2 className="g-h2" id="std-title">
                 Standard sizes
               </h2>
-              <p className="g-lede">Length is always 72, 75 or 78 inches (6 ft, 6 ft 3, 6 ft 6). Breadth decides the size.</p>
+              <p className="g-lede">GADDA’s standard lengths are 72, 75 and 78 inches (6 ft, 6 ft 3, and 6 ft 6). The width determines the size group.</p>
             </div>
             <div className="g-sg-grid">
               {SIZE_GROUPS.map((g) => (
@@ -99,6 +99,23 @@ export default async function SizeGuidePage() {
           </div>
         </section>
 
+        <section className="g-section g-section--tight" aria-labelledby="queen-size">
+          <div className="g-wrap g-prose" style={{ maxWidth: 900 }}>
+            <h2 id="queen-size">Queen mattress size in India: 72 × 60 or 75 × 60?</h2>
+            <p>Both are 60 inches wide. The 75-inch mattress is three inches longer. Match the measurement inside your frame and check the seller’s fit tolerance before ordering.</p>
+            <div className="g-chart"><table>
+              <caption>Two queen sizes compared, length × width</caption>
+              <thead><tr><th scope="col">Size in inches</th><th scope="col">Approx. size in cm</th><th scope="col">Length in feet</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">72 × 60</th><td>{toCm(72)} × {toCm(60)}</td><td>6 ft</td></tr>
+                <tr><th scope="row">75 × 60</th><td>{toCm(75)} × {toCm(60)}</td><td>6 ft 3 in</td></tr>
+              </tbody>
+            </table></div>
+            <p>Measure head to foot inside the frame. Measure the width at the head and the foot, then use the smaller width. On a storage bed, also check the depth inside the lip and the clearance needed to open the lid.</p>
+            <p><Link href="/mattresses/guwahati#equal-size-prices">See 8-inch prices for both sizes</Link> or <Link href="/mattress-check">send us a listing to check against your measurements</Link>.</p>
+          </div>
+        </section>
+
         <section className="g-section" aria-labelledby="bed-title">
           <div className="g-wrap">
             <h2 className="g-h2" id="bed-title">
@@ -124,9 +141,7 @@ export default async function SizeGuidePage() {
                 </h2>
                 <p className="g-lede">
                   On any mattress, choose <b>Custom</b> in the size picker and type the length and breadth (
-                  {sizing.minLength}–{sizing.maxLength} × {sizing.minWidth}–{sizing.maxWidth} inches). It&apos;s priced as
-                  the next standard size up{sizing.customFee ? ` + ${money(sizing.customFee)} for the custom cut` : ""}, and
-                  the price shows before you order.
+                  {sizing.minLength}–{sizing.maxLength} × {sizing.minWidth}–{sizing.maxWidth} inches). The size picker shows the total before you order{sizing.customFee ? `, including ${money(sizing.customFee)} for the custom cut` : ""}.
                 </p>
               </div>
               <div style={{ alignSelf: "center" }}>

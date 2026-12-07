@@ -14,8 +14,8 @@ import { siteUrl } from "@/lib/public-url";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Buy Mattresses Online in Guwahati",
-  description: "All three GADDA mattresses: Regular, Pro and Ultimate. Every size in 6 or 8 inch, one honest price, delivery included.",
+  title: "Shop GADDA Regular, Pro & Ultimate",
+  description: "Compare GADDA mattresses by firmness, foam layers, exact size and thickness. Prices include GST and delivery to eligible Assam and Meghalaya PIN codes.",
   alternates: { canonical: "/mattresses" },
 };
 
@@ -56,9 +56,9 @@ export default async function MattressesPage({ searchParams }: { searchParams: P
               {q ? <>Mattresses matching &ldquo;{q}&rdquo;</> : "All mattresses"}
             </h1>
             <p className="g-lede">
-              Three of them, because that&apos;s all most homes need. Not sure?{" "}
+              Choose the feel you prefer, then select your exact dimensions on the product page. Delivery is included for eligible PIN codes in Assam and Meghalaya. If you need help deciding, {" "}
               <Link href="/sleep-quiz" className="g-link">
-                Take the quiz
+                take the quiz
               </Link>{" "}
               or{" "}
               <Link href="/compare" className="g-link">
@@ -66,6 +66,7 @@ export default async function MattressesPage({ searchParams }: { searchParams: P
               </Link>
               .
             </p>
+            <p><Link href="/size-guide#queen-size">Check queen dimensions</Link> · <Link href="/mattresses/guwahati#equal-size-prices">Compare same-size prices in Guwahati</Link></p>
           </div>
         </header>
         <section className="g-section g-section--tight">
