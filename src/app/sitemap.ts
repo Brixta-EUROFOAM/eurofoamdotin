@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     page("/guides/mattress-trial-returns", 0.55),
     page("/guides/mattress-problems", 0.7),
     page("/guides/the-sleep-company-mattress-return", 0.6),
-    page("/guides/wakefit-classic-mattress-listing-check", 0.6, "monthly", new Date("2026-12-07")),
+    page("/guides/wakefit-classic-mattress-listing-check", 0.6, "monthly", new Date("2026-12-08")),
     page("/alternatives", 0.6),
     page("/alternatives/wakefit-mattress", 0.55),
     page("/alternatives/sleepycat-mattress", 0.55),
