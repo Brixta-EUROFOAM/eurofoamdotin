@@ -127,6 +127,13 @@ create table if not exists gadda.meta (
   at     timestamptz not null default now()
 );
 
+create table if not exists gadda.admin_push_devices (
+  endpoint  text primary key,
+  admin_id  text not null references gadda.admins(id) on delete cascade,
+  p256dh    text not null,
+  auth      text not null
+);
+
 alter table gadda.store            enable row level security;
 alter table gadda.admins           enable row level security;
 alter table gadda.customers        enable row level security;
@@ -137,6 +144,7 @@ alter table gadda.subscribers      enable row level security;
 alter table gadda.callbacks        enable row level security;
 alter table gadda.media            enable row level security;
 alter table gadda.meta             enable row level security;
+alter table gadda.admin_push_devices enable row level security;
 `;
 
 type G = { _gaddaPool?: Pool; _gaddaReady?: Promise<void> };
