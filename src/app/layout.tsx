@@ -63,7 +63,13 @@ export const viewport: Viewport = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const jar = await cookies();
-  const nonce = (await headers()).get("x-nonce") || undefined;
+  const requestHeaders = await headers();
+  const nonce = requestHeaders.get("x-nonce") || undefined;
+  if (["staff", "utility"].includes(requestHeaders.get("x-gadda-surface") || "")) {
+    return <html lang="en-IN"><body className={`${yatra.variable} antialiased`}>
+      <a href="#main" className="g-skip">Skip to content</a>{children}
+    </body></html>;
+  }
   const consent = parseConsent(jar.get(CONSENT_COOKIE)?.value);
   const savedPin = jar.get("gd_pin")?.value || "";
   const { site } = await getStoreData();

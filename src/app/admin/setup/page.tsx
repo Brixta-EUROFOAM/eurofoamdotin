@@ -1,6 +1,8 @@
 import { redirect } from "next/navigation";
 import { hasAdminAccount } from "@/lib/admin-auth";
 
+import { staffOrigin } from "@/lib/public-url";
+
 export const dynamic = "force-dynamic";
 
 export default async function SetupPage({
@@ -10,6 +12,10 @@ export default async function SetupPage({
 }) {
   if (await hasAdminAccount()) redirect("/admin/login");
   const { error } = await searchParams;
+  const protectedSetup = Boolean(staffOrigin());
+  if (protectedSetup && (process.env.ADMIN_SETUP_TOKEN || "").length < 24) {
+    return <main className="card card-body"><h1>Staff setup</h1><p>Use the existing store database or set an admin setup token on the server.</p></main>;
+  }
 
   return (
     <main className="min-h-screen bg-ink px-6 py-16 text-white">
@@ -26,8 +32,7 @@ export default async function SetupPage({
 
         {error ? (
           <p className="mt-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
-            Use a username of at least 3 characters and a password of at least
-            10 characters. Both passwords must match.
+            {error === "token" ? "Check the staff setup token." : "Use a username of at least 3 characters and a password of at least 10 characters. Both passwords must match."}
           </p>
         ) : null}
 
@@ -55,6 +60,7 @@ export default async function SetupPage({
             placeholder="Confirm password"
             className="w-full rounded-xl border border-ink/15 px-4 py-3"
           />
+          {protectedSetup && <label>Staff setup token<input className="form-control" type="password" name="setupToken" required /></label>}
           <button className="w-full rounded-full bg-gold px-5 py-4 text-sm font-black text-ink">
             CREATE ADMIN
           </button>

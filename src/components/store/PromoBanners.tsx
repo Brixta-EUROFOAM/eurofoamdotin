@@ -1,3 +1,6 @@
+"use client";
+
+import { trackEvent } from "@/lib/telemetry-client";
 import Link from "next/link";
 import type { HomeBanner } from "@/lib/catalog";
 
@@ -28,7 +31,7 @@ export default function PromoBanners({ banners, title }: { banners: HomeBanner[]
             );
             const cls = `g-promo ${b.theme === "light" ? "g-promo--light" : ""} ${b.image ? "" : "g-promo--plain"}`;
             return b.href ? (
-              <Link key={b.id} href={b.href} className={cls}>
+              <Link key={b.id} href={b.href} className={cls} onClick={() => trackEvent("campaign_click", { label: b.id })}>
                 {inner}
               </Link>
             ) : (

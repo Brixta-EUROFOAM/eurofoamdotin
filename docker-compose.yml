@@ -16,6 +16,7 @@ services:
       - ADMIN_SESSION_SECRET=${ADMIN_SESSION_SECRET}
       - CUSTOMER_SESSION_SECRET=${CUSTOMER_SESSION_SECRET}
       - PUBLIC_SITE_URL=${PUBLIC_SITE_URL}
+      - GADDA_APP_ROLE=storefront
       # Self-hosted Supabase Postgres (via the pooler on :55005, same as NAMS).
       # Schema "gadda" is created on boot.
       - DATABASE_URL=${DATABASE_URL}
@@ -32,6 +33,33 @@ services:
       - ALL
     volumes:
       - eurofoam_data:/app/data
+
+
+  gadda-staff:
+    profiles: [staff]
+    build: .
+    image: zahrbrixta/eurofoam-mattresses:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3701:3000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - CMS_DATA_DIR=/app/data
+      - GADDA_APP_ROLE=staff
+      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_SSL=${DATABASE_SSL:-false}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:uid=1001,gid=1001
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
 
 volumes:
   eurofoam_data:

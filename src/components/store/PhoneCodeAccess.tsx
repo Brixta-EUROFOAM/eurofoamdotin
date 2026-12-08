@@ -2,8 +2,8 @@
 import { useEffect, useState } from "react";
 
 type Channel = "whatsapp" | "sms";
-export default function PhoneCodeAccess({ phone, required = false, onVerified }: {
-  phone: string; required?: boolean; onVerified: (phone: string, channel: Channel) => void;
+export default function PhoneCodeAccess({ phone, required = false, linkAccount = false, onVerified }: {
+  phone: string; required?: boolean; linkAccount?: boolean; onVerified: (phone: string, channel: Channel) => void;
 }) {
   const clean = phone.replace(/\D/g, "").replace(/^91(?=\d{10}$)/, "");
   const valid = /^[6-9]\d{9}$/.test(clean);
@@ -25,14 +25,14 @@ export default function PhoneCodeAccess({ phone, required = false, onVerified }:
         if (!live) return;
         setWhatsappAvailable(x.whatsappAvailable === true);
         setSmsAvailable(x.smsAvailable === true);
-        if (x.verified === true && (x.verifiedChannel === "sms" || x.verifiedChannel === "whatsapp")) {
+        if (!linkAccount && x.verified === true && (x.verifiedChannel === "sms" || x.verifiedChannel === "whatsapp")) {
           setVerified(clean); setChannel(x.verifiedChannel); onVerified(clean, x.verifiedChannel);
         }
       }).catch(() => {});
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clean, valid]);
-  async function api(path: string, body: Record<string, string>) {
+  }, [clean, valid, linkAccount]);
+  async function api(path: string, body: Record<string, string | boolean>) {
     const response = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Phone code verification failed.");
@@ -53,7 +53,7 @@ export default function PhoneCodeAccess({ phone, required = false, onVerified }:
   async function confirm() {
     setBusy(true); setError("");
     try {
-      const result = await api("/api/customer/phone/verify", { phone: clean, code });
+      const result = await api("/api/customer/phone/verify", { phone: clean, code, linkAccount });
       const actual: Channel = result.channel === "sms" ? "sms" : "whatsapp";
       setVerified(clean); setChannel(actual); setMessage(actual === "whatsapp" ? "WhatsApp number verified." : "Phone number verified by SMS.");
       onVerified(clean, actual);

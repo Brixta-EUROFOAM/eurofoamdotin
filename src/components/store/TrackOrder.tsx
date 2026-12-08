@@ -1,6 +1,9 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import ShipmentDetails from "@/components/store/ShipmentDetails";
+import type { Shipment } from "@/lib/order-delivery";
+import { trackEvent } from "@/lib/telemetry-client";
 import { money } from "@/lib/catalog";
 
 type Result = {
@@ -16,6 +19,7 @@ type Result = {
   payLabel?: string;
   payUrl?: string;
   total: number;
+  shipment?: Shipment | null;
   lines: { name: string; size: string; height: string; quantity: number }[];
 };
 
@@ -26,7 +30,7 @@ const FLOW = [
   { id: "delivered", label: "Delivered" },
 ];
 
-export default function TrackOrder() {
+export default function TrackOrder({ orderId = "" }: { orderId?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<Result | null>(null);
@@ -46,6 +50,7 @@ export default function TrackOrder() {
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Couldn't look that up. Try again.");
       setResult(data);
+      trackEvent("shipment_lookup");
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -60,7 +65,7 @@ export default function TrackOrder() {
       <form className="g-card-flat" style={{ display: "grid", gap: 14 }} onSubmit={submit}>
         <label className="g-field">
           <span>Order number</span>
-          <input name="id" required placeholder="GD-261017-AB12" maxLength={30} autoCapitalize="characters" />
+          <input name="id" defaultValue={orderId} required placeholder="GD-261017-AB12" maxLength={30} autoCapitalize="characters" />
         </label>
         <label className="g-field">
           <span>Mobile number used for the order</span>
@@ -109,9 +114,10 @@ export default function TrackOrder() {
                   </li>
                 ))}
               </ol>
-              {result.eta ? (
+              <ShipmentDetails shipment={result.shipment} />
+              {result.eta && !result.shipment?.expectedOn ? (
                 <p style={{ margin: "14px 0 0", fontWeight: 700 }}>
-                  Expected by {new Date(result.eta).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
+                  Estimated by {new Date(result.eta).toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" })}
                 </p>
               ) : null}
             </>

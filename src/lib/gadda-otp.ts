@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from "crypto";
 import { db, hasDb } from "@/lib/db";
+import { sendResendMail, resendConfig } from "@/lib/resend-mail";
 import type { Customer } from "@/lib/customerAuth";
 
 /** Server-only OTP module; all email codes live as HMAC digests in Postgres. */
@@ -39,37 +40,19 @@ function parse(s: string): OtpRecord | null {
   catch { return null; }
 }
 
-async function sendBrevoEmail(email: string, code: string) {
-  const apiKey = process.env.BREVO_API_KEY?.trim();
-  const sender = (process.env.GADDA_EMAIL_FROM || process.env.GADDA_ALERT_FROM || "").trim();
-  if (!apiKey || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(sender)) {
-    throw new OtpFailure("Brevo transactional email is not configured.", 503);
+async function sendEmailCode(email: string, code: string, id: string) {
+  const result = await sendResendMail({
+    to: email, subject: "Your GADDA sign-in code", key: `email-code-${id}`, application: "Accounts",
+    text: `Your GADDA verification code is ${code}. It expires in 10 minutes. Keep this code private.`,
+  });
+  if (result.state !== "accepted") {
+    throw new OtpFailure(result.status === 429 ? "Email limit reached. Try later." : "Email code delivery is temporarily unavailable.", result.status === 429 ? 429 : 503);
   }
-  let result: Response;
-  try {
-    result = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST", headers: { "api-key": apiKey, "Content-Type": "application/json" },
-      body: JSON.stringify({
-        sender: { name: "GADDA Accounts", email: sender },
-        to: [{ email }],
-        subject: "Your GADDA sign-in code",
-        textContent: `Your GADDA verification code is ${code}. It expires in 10 minutes. If you didn't request it, ignore this email. GADDA will never ask you to share this code.`,
-        htmlContent: `<div style="font-family:Arial,sans-serif;max-width:480px;margin:auto"><h1>GADDA</h1><p>Use this code to verify your email and sign in:</p><p style="font-size:30px;font-weight:bold;letter-spacing:7px">${code}</p><p>Expires in 10 minutes. Never share it with anyone.</p></div>`,
-        tags: ["gadda-email-otp"],
-      }), cache: "no-store", signal: AbortSignal.timeout(8000),
-    });
-  } catch { throw new OtpFailure("Email provider could not be reached. Try again shortly.", 503); }
-  if (!result.ok) {
-    // Never expose raw Brevo payloads, keys or addresses to the browser.
-    console.error("[gadda otp] Brevo rejected email, HTTP", result.status);
-    throw new OtpFailure(result.status === 429 ? "Email limit reached. Try later." : "Email provider rejected the code. Try later.", result.status === 429 ? 429 : 503);
-  }
-  const info = await result.json().catch(() => ({})) as { messageId?: string };
-  if (!info.messageId) throw new OtpFailure("Email provider did not confirm acceptance.", 503);
 }
 
 export async function startEmailOtp(rawEmail: string, rawName: string) {
   storage(); secret();
+  if (!resendConfig()) throw new OtpFailure("Email verification is temporarily unavailable.", 503);
   const email = normalize(rawEmail);
   const name = rawName.trim().replace(/[\r\n\t]/g, " ").slice(0, 80);
   if (!emailOk(email)) throw new OtpFailure("Enter a valid email address.", 422);
@@ -104,7 +87,7 @@ export async function startEmailOtp(rawEmail: string, rawName: string) {
   finally { client.release(); }
 
   try {
-    await sendBrevoEmail(email, code);
+    await sendEmailCode(email, code, salt);
     // Atomic compare-and-swap prevents an old send response from enabling a replacement OTP.
     const next = JSON.stringify({ ...(JSON.parse(stored!) as OtpRecord), status: "ready" });
     await (await db()).query("update gadda.meta set value=$3, at=now() where key=$1 and value=$2", [key, stored!, next]);
@@ -113,7 +96,7 @@ export async function startEmailOtp(rawEmail: string, rawName: string) {
     await (await db()).query("update gadda.meta set value=$3, at=now() where key=$1 and value=$2", [key, stored!, next]).catch(() => {});
     throw error;
   }
-  return { ok: true as const, acceptedBy: "brevo" as const, expiresInSeconds: 600 };
+  return { ok: true as const, acceptedBy: "resend" as const, expiresInSeconds: 600 };
 }
 
 export async function verifyEmailOtp(rawEmail: string, rawCode: string): Promise<Customer> {

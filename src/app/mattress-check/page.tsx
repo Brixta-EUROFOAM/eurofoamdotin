@@ -7,6 +7,7 @@ import CallbackForm from "@/components/store/CallbackForm";
 import JsonLd from "@/components/store/JsonLd";
 import { realEmail, whatsappLink } from "@/lib/contact";
 import { breadcrumbLd } from "@/lib/seo";
+import { googleSignInAvailable } from "@/lib/workos-customer";
 import { getStoreData } from "@/lib/store";
 
 const title = "Mattress Listing Check Before You Buy";
@@ -61,7 +62,7 @@ export default async function MattressCheckPage() {
               <p><Link href="/guides/wakefit-classic-mattress-listing-check">See a real listing check for the Wakefit Classic 8-inch queen</Link>.</p>
               <p><strong>Buy a mattress. Not bullshit.</strong></p>
             </div>
-            <CallbackForm mattressCheck />
+            <CallbackForm mattressCheck googleEnabled={googleSignInAvailable()} />
           </div>
         </section>
       </main>

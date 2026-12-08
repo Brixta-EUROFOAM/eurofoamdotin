@@ -33,7 +33,7 @@ export default function NewsletterForm() {
   }
 
   if (state === "done") {
-    return <p style={{ marginTop: 18, color: "#fff" }}>Check your inbox and click the Brevo confirmation link to join the GADDA newsletter. You can unsubscribe anytime.</p>;
+    return <p style={{ marginTop: 18, color: "#fff" }}>Check your inbox and click the confirmation link to join the GADDA newsletter. You can unsubscribe anytime.</p>;
   }
 
   return (

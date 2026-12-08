@@ -171,13 +171,15 @@ function MediaField({
 
 export default function AdminEditor({
   initial,
-  username
+  username,
+  initialTab = "dashboard"
 }: {
   initial: StoreData;
   username: string;
+  initialTab?: Tab;
 }) {
   const [data, setData] = useState(() => clone(initial));
-  const [tab, setTab] = useState<Tab>("dashboard");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [selectedSlug, setSelectedSlug] = useState(initial.products[0]?.slug || "");
   const [status, setStatus] = useState("");
   const [savedJson, setSavedJson] = useState(() => JSON.stringify(initial));
@@ -399,64 +401,13 @@ export default function AdminEditor({
   ];
 
   return (
-    <div className="min-h-screen bg-sand">
-      <header className="border-b border-ink/10 bg-ink text-white">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-4 px-5 py-4 lg:px-8">
-          <div className="flex items-center gap-4">
-            <div className="rounded-lg bg-white p-2">
-              <img
-                src={data.site.logoUrl}
-                alt={data.site.brandName}
-                className="h-11 w-auto max-w-[145px] object-contain"
-              />
-            </div>
-            <div>
-              <div className="text-xs font-black uppercase tracking-[0.16em] text-gold">
-                Admin
-              </div>
-              <div className="text-sm text-white/55">{username}</div>
-            </div>
-          </div>
+    <div>
+      <div className="staff-actions mb-3 justify-content-end">
+        {dirty ? <span role="status">Unsaved changes</span> : status && <span role="status">{status}</span>}
+        <button type="button" onClick={save} className="btn btn-primary">Save storefront</button>
+      </div>
 
-          <div className="flex items-center gap-3">
-            {dirty ? (
-              <span className="rounded-full bg-orange-500 px-3 py-1.5 text-xs font-black text-white">UNSAVED CHANGES · PRESS SAVE ALL</span>
-            ) : (
-              <span className="text-xs text-white/60">{status}</span>
-            )}
-            <a href="/admin/crm" className="rounded-full border border-white/20 px-4 py-2 text-xs font-black">CRM / LEADS</a>
-            <a href="/admin/orders" className="rounded-full border border-white/20 px-4 py-2 text-xs font-black">
-              ORDERS
-            </a>
-            <a href="/ops" className="rounded-full border border-white/20 px-4 py-2 text-xs font-black">
-              ORDER BOARD
-            </a>
-            <a href="/admin/ops" className="rounded-full border border-white/20 px-4 py-2 text-xs font-black">
-              OPERATIONS
-            </a>
-            <a
-              href="/"
-              target="_blank"
-              className="rounded-full border border-white/20 px-4 py-2 text-xs font-black"
-            >
-              VIEW SITE
-            </a>
-            <button
-              onClick={save}
-              className="rounded-full bg-gold px-5 py-2.5 text-xs font-black text-ink"
-            >
-              SAVE ALL
-            </button>
-            <form action="/api/admin/logout" method="post">
-              <button className="rounded-full border border-white/20 px-4 py-2.5 text-xs font-black">
-                LOGOUT
-              </button>
-            </form>
-          </div>
-        </div>
-      </header>
-
-      <div className="mx-auto grid max-w-[1500px] gap-8 px-5 py-8 lg:grid-cols-[230px_1fr] lg:px-8">
+      <div className="grid gap-4 lg:grid-cols-[190px_minmax(0,1fr)]">
         <aside className="h-fit rounded-[1.5rem] border border-ink/10 bg-white p-3">
           {tabs.map((item) => (
             <button

@@ -103,10 +103,10 @@ export default function AdminPushControls() {
       : !config.publicKey ? <p>Add the Web Push keys to the server environment.</p>
       : !available ? <p>Open the admin inbox in a browser with Web Push. On iPhone or iPad, add GADDA to the Home Screen and open it from there.</p>
       : <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-        <button type="button" disabled={busy} onClick={() => void change(enabled ? "disable" : "enable")}>
+        <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={() => void change(enabled ? "disable" : "enable")}>
           {enabled ? "Disable push on this device" : "Enable push on this device"}
         </button>
-        {enabled && <button type="button" disabled={busy} onClick={() => void change("test")}>Send a test notification</button>}
+        {enabled && <button type="button" className="btn btn-outline-primary" disabled={busy} onClick={() => void change("test")}>Send a test notification</button>}
       </div>)}
     {message && <p role="status">{message}</p>}
   </div>;

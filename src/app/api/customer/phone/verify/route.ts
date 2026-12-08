@@ -1,6 +1,6 @@
 import { otpEnabled } from "@/lib/gadda-feature-flags";
 import { NextRequest, NextResponse } from "next/server";
-import { db, hasDb } from "@/lib/db";
+import { db, hasDb, tx } from "@/lib/db";
 import { CUSTOMER_COOKIE, createCustomerSession, customerFromSession, type Customer } from "@/lib/customerAuth";
 import { OtpFailure } from "@/lib/gadda-otp";
 import { PHONE_COOKIE, verifyPhoneOtp } from "@/lib/gadda-otp-phone";
@@ -13,23 +13,25 @@ export async function POST(request: NextRequest) {
 
   if (!sameOrigin(request)) return forbidden();
   if (!rateLimit(`phone-otp-verify:${clientIp(request)}`, 30, 60 * 60_000)) return tooMany();
-  const b = await readJson<{ phone?: string; code?: string; signIn?: boolean }>(request, 1024);
+  const b = await readJson<{ phone?: string; code?: string; signIn?: boolean; linkAccount?: boolean }>(request, 1024);
   if (!b) return NextResponse.json({ error: "Invalid request." }, { status: 400 });
   try {
-    const verified = await verifyPhoneOtp(String(b.phone || ""), String(b.code || ""));
     const alreadySignedIn = await customerFromSession(request.cookies.get(CUSTOMER_COOKIE)?.value);
+    if (b.linkAccount === true && !alreadySignedIn) return NextResponse.json({ error: "Sign in to save a verified number." }, { status: 401 });
+    const verified = await verifyPhoneOtp(String(b.phone || ""), String(b.code || ""));
     let linkedCustomer: Customer | null = null;
-    if (hasDb() && alreadySignedIn && verified.channel === "whatsapp") {
-      // A signed-in account owner can link a number only after receiving its real WhatsApp code.
-      // Do not allow claiming a number already verified for a different account.
-      const { rows } = await (await db()).query(
+    if (hasDb() && alreadySignedIn && (verified.channel === "whatsapp" || b.linkAccount === true)) {
+      // Serialize linking requests for the same phone across app replicas.
+      const { rows } = await tx(async client => {
+        await client.query("select pg_advisory_xact_lock(hashtextextended($1,0))", [verified.phone]);
+        return client.query(
         `update gadda.customers set mobile=$2,phone_verified_at=now()
          where id=$1 and not exists (
            select 1 from gadda.customers c where c.id<>$1 and c.phone_verified_at is not null
            and right(regexp_replace(c.mobile,'[^0-9]','','g'),10)=$2)
          returning id,name,email,mobile,created_at,email_verified_at,phone_verified_at`,
-        [alreadySignedIn.id, verified.phone],
-      );
+        [alreadySignedIn.id, verified.phone]);
+      });
       if (rows[0]) linkedCustomer = {
         id: rows[0].id, name: rows[0].name, email: rows[0].email, mobile: rows[0].mobile,
         createdAt: new Date(rows[0].created_at).toISOString(),
@@ -52,6 +54,7 @@ export async function POST(request: NextRequest) {
         phoneVerifiedAt: new Date(rows[0].phone_verified_at).toISOString(),
       };
     }
+    if (b.linkAccount === true && !linkedCustomer) return NextResponse.json({ error: "This number is already linked to another account." }, { status: 409 });
     if (b.signIn === true && verified.channel !== "whatsapp") return NextResponse.json({ error: "Use WhatsApp OTP or email OTP for account sign-in." }, { status: 422 });
     const response = NextResponse.json({ ok: true, verified: true, channel: verified.channel, accountLinked: Boolean(linkedCustomer),
       ...(b.signIn === true && linkedCustomer ? { customer: linkedCustomer } : {}) });
@@ -65,6 +68,6 @@ export async function POST(request: NextRequest) {
   } catch (e) {
     if (e instanceof OtpFailure) return NextResponse.json({ error: e.message }, { status: e.status });
     console.error("[gadda whatsapp otp] Verification failed", (e as Error).name);
-    return NextResponse.json({ error: "Could not verify WhatsApp code." }, { status: 503 });
+    return NextResponse.json({ error: "Could not verify the phone code." }, { status: 503 });
   }
 }

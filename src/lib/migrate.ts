@@ -35,6 +35,7 @@ export async function migrate() {
   }
   const pool = await db();
   console.log(`[db] schema "${SCHEMA}" ready`);
+  if (process.env.GADDA_APP_ROLE === "staff") return;
 
   const done = await pool.query("select 1 from gadda.meta where key = 'files_imported'");
   if (done.rowCount) return;

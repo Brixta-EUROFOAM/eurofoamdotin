@@ -340,7 +340,7 @@ function SearchPanel({ products, onClose }: { products: NavProduct[]; onClose: (
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    trackEvent("search", { label: q.slice(0, 60) });
+    trackEvent("search");
     const pick = results[active];
     if (pick && q.trim()) router.push(`/mattresses/${pick.slug}`);
     else router.push(`/mattresses${q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`);

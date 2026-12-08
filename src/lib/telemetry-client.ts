@@ -30,7 +30,10 @@ export type TelemetryType =
   | "quiz_checkout_click"
   | "quiz_complete"
   | "search"
-  | "wishlist_add";
+  | "wishlist_add"
+  | "callback_submit"
+  | "shipment_lookup"
+  | "campaign_click";
 
 const VISITOR_KEY = "eurofoam-visitor-v1";
 const SESSION_KEY = "eurofoam-session-v1";
