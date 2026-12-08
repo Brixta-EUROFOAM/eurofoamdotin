@@ -1,13 +1,16 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 import { useConsent } from "@/components/store/ConsentProvider";
 import TurnstileWidget from "@/components/store/TurnstileWidget";
 import { getAcquisition } from "@/lib/acquisition-client";
 import { trackGa4Interaction } from "@/lib/ga4-client";
 
+const subscribeToHydration = () => () => {};
+
 export default function CallbackForm({ mattressCheck = false }: { mattressCheck?: boolean }) {
   const { analytics, marketing } = useConsent();
+  const ready = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
@@ -49,7 +52,7 @@ export default function CallbackForm({ mattressCheck = false }: { mattressCheck?
   }
 
   return (
-    <form className="g-card-flat" style={{ display: "grid", gap: 14 }} onSubmit={submit}>
+    <form method="post" className="g-card-flat" style={{ display: "grid", gap: 14 }} onSubmit={submit}>
       <h2 className="g-h3">{mattressCheck ? "Send a link and request a call" : "Request a call back"}</h2>
       <div className="g-row-2">
         <label className="g-field">
@@ -87,7 +90,8 @@ export default function CallbackForm({ mattressCheck = false }: { mattressCheck?
         </p>
       ) : null}
       <TurnstileWidget key={turnstileRun} action="lead" onToken={setTurnstileToken} />
-      <button type="submit" className="g-btn" disabled={state === "busy"}>
+      <noscript>Enable JavaScript to request a callback.</noscript>
+      <button type="submit" className="g-btn" disabled={!ready || state === "busy"}>
         {state === "busy" ? "Sending…" : "Call me back"}
       </button>
     </form>
