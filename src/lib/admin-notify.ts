@@ -3,17 +3,25 @@ import { promises as fs } from "fs";
 import path from "path";
 import { db, hasDb } from "@/lib/db";
 import { dataDir } from "@/lib/store";
+import { notifyAdminDevices, type AdminPushEvent } from "@/lib/admin-push";
 
 /** GADDA admin alerts. Only called on the server after a lead/order is persisted. */
-type Alert = { key: string; title: string; lines: string[] };
+type Alert = { key: string; kind: AdminPushEvent; title: string; lines: string[] };
 type State = "pending" | "sending" | "accepted" | "failed" | "uncertain";
-type Entry = { key: string; subject: string; body: string; state: State; attempts: number; updatedAt: string; detail?: string };
+type Provider = "Resend" | "Brevo";
+type Entry = { key: string; subject: string; body: string; state: State; attempts: number; updatedAt: string; detail?: string; provider?: Provider };
 
-const apiKey = () => process.env.BREVO_API_KEY?.trim() || "";
-const sender = () => process.env.GADDA_ALERT_FROM?.trim() || "";
-const recipient = () => process.env.GADDA_ALERT_TO?.trim() || "admin@eurofoam.in";
-const configured = () => Boolean(apiKey() && sender() && recipient());
 const safeEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+function mailConfig() {
+  const resendKey = process.env.RESEND_API_KEY?.trim();
+  const provider: Provider = resendKey ? "Resend" : "Brevo";
+  const apiKey = resendKey || process.env.BREVO_API_KEY?.trim() || "";
+  const from = (resendKey && process.env.RESEND_FROM_EMAIL?.trim()) || process.env.GADDA_ALERT_FROM?.trim() || "";
+  const to = process.env.GADDA_ALERT_TO?.trim() || "admin@eurofoam.in";
+  return apiKey && safeEmail(from) && safeEmail(to) ? { provider, apiKey, from, to } : null;
+}
+
+// Keep the original storage keys so previously accepted alerts still deduplicate.
 const ident = (key: string) => `brevo:${createHash("sha256").update(key).digest("hex")}`;
 const folder = () => path.join(dataDir(), "brevo-alerts");
 const fileOf = (key: string) => path.join(folder(), `${ident(key)}.json`);
@@ -76,9 +84,29 @@ async function replaceEntry(old: Entry, next: Entry): Promise<boolean> {
   return true;
 }
 
-/** Call Brevo once for each event. A network timeout is marked 'uncertain', not blindly retried. */
+function sendEmail(sending: Entry, config: NonNullable<ReturnType<typeof mailConfig>>) {
+  const resend = config.provider === "Resend";
+  return fetch(resend ? "https://api.resend.com/emails" : "https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      ...(resend ? { Authorization: `Bearer ${config.apiKey}`, "Idempotency-Key": `gadda-alert/${createHash("sha256").update(sending.key).digest("hex")}` } : { "api-key": config.apiKey }),
+    },
+    body: JSON.stringify(resend ? {
+      from: `GADDA Orders <${config.from}>`, to: [config.to], subject: sending.subject, text: sending.body,
+    } : {
+      sender: { name: "GADDA Orders", email: config.from },
+      to: [{ email: config.to }], subject: sending.subject, textContent: sending.body,
+    }),
+    signal: AbortSignal.timeout(4500),
+    cache: "no-store",
+  });
+}
+
 async function deliver(key: string, manual = false): Promise<boolean> {
-  if (!configured() || !safeEmail(sender()) || !safeEmail(recipient())) return false;
+  const config = mailConfig();
+  if (!config) return false;
   const lockPath = `${fileOf(key)}.lock`;
   let lock: Awaited<ReturnType<typeof fs.open>> | undefined;
   if (!hasDb()) {
@@ -91,46 +119,39 @@ async function deliver(key: string, manual = false): Promise<boolean> {
   try {
     const existing = await getEntry(key);
     if (!existing || (existing.state !== "pending" && !(manual && existing.state === "failed"))) return false;
-    const sending: Entry = { ...existing, state: "sending", attempts: existing.attempts + 1, updatedAt: now(), detail: undefined };
+    const sending: Entry = { ...existing, provider: config.provider, state: "sending", attempts: existing.attempts + 1, updatedAt: now(), detail: undefined };
     if (!(await replaceEntry(existing, sending))) return false;
     let state: State = "uncertain";
-    let detail = "Network request ended without a definitive provider response. Check Brevo logs before retrying.";
+    let detail = `Check ${config.provider} logs for this uncertain send before retrying.`;
     try {
-      const res = await fetch("https://api.brevo.com/v3/smtp/email", {
-        method: "POST",
-        headers: { "api-key": apiKey(), "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({
-          sender: { name: "GADDA Orders", email: sender() },
-          to: [{ email: recipient() }],
-          subject: sending.subject,
-          textContent: sending.body,
-        }),
-        signal: AbortSignal.timeout(4500),
-        cache: "no-store",
-      });
-      state = res.ok ? "accepted" : "failed";
-      detail = res.ok ? "Accepted by Brevo; verify delivery in Brevo Transactional Logs." : `Brevo rejected request (HTTP ${res.status}).`;
+      const res = await sendEmail(sending, config);
+      if (res.ok) {
+        state = "accepted";
+        detail = `Accepted by ${config.provider}. Check provider logs for inbox delivery.`;
+      } else if (res.status >= 400 && res.status < 500 && res.status !== 408 && res.status !== 409) {
+        state = "failed";
+        detail = `${config.provider} rejected the request (HTTP ${res.status}).`;
+      }
     } catch (err) {
-      console.error("[gadda brevo] Request outcome uncertain", (err as Error).name);
+      console.error("[gadda admin email] Request outcome uncertain", (err as Error).name);
     }
-    // Keep the body only for a definitive provider rejection that can be retried.
     const updated: Entry = { ...sending, state, body: state === "accepted" ? "" : sending.body, updatedAt: now(), detail };
-    if (!(await replaceEntry(sending, updated))) console.error("[gadda brevo] Failed to persist state for", ident(key));
-    if (state === "failed") console.error("[gadda brevo]", detail, sending.subject);
+    if (!(await replaceEntry(sending, updated))) console.error("[gadda admin email] Failed to persist state for", ident(key));
     return state === "accepted";
   } finally {
     if (lock) { await lock.close(); await fs.unlink(lockPath).catch(() => {}); }
   }
 }
 
-/** This function never propagates mail errors into customer checkout or Razorpay webhooks. */
+async function notifyByEmail(event: Alert) {
+  if (mailConfig()) await deliver(await enqueue(event));
+}
+
+/** Keep provider failures from interrupting lead persistence, checkout or payment webhooks. */
 export async function notifyAdmin(event: Alert): Promise<void> {
-  if (!configured()) return;
-  try {
-    const key = await enqueue(event);
-    await deliver(key);
-  } catch (err) {
-    console.error("[gadda brevo] Could not queue/send alert", (err as Error).message);
+  const results = await Promise.allSettled([notifyByEmail(event), notifyAdminDevices(event.key, event.kind)]);
+  for (const result of results) {
+    if (result.status === "rejected") console.error("[gadda admin alerts] Could not send alert", result.reason?.name);
   }
 }
 
@@ -153,11 +174,12 @@ export async function adminNotificationStatus() {
   const rows = await entries();
   const counts: Record<State, number> = { pending: 0, sending: 0, accepted: 0, failed: 0, uncertain: 0 };
   for (const row of rows) counts[row.state]++;
-  return { configured: configured(), counts,
+  const provider = mailConfig()?.provider ?? null;
+  return { configured: Boolean(provider), provider, counts,
     recent: rows.slice(0, 10).map(e => ({ subject: e.subject, status: e.state, at: e.updatedAt, detail: e.detail })) };
 }
 
-/** Retry definitive HTTP rejections only. 'Uncertain' sends need Brevo-log reconciliation. */
+/** Retry definitive HTTP rejections only. Reconcile uncertain sends in the recorded provider's logs. */
 export async function retryFailedAdminNotifications(max = 10) {
   const failed = (await entries()).filter(e => e.state === "failed").slice(0, Math.max(0, Math.min(10, max)));
   let accepted = 0;

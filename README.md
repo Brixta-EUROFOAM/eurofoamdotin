@@ -46,6 +46,13 @@ Rules 2025. **Have a lawyer read them once.**
 | `RAZORPAY_KEY_SECRET` | with the key id | Razorpay API secret; also checks the return-from-payment signature |
 | `RAZORPAY_WEBHOOK_SECRET` | with the key id | Checks webhooks at `/api/payments/razorpay` |
 
+## Admin notifications
+
+New orders, verified payments and callback requests can generate admin email and browser push alerts. Configure the server’s `.env` before restarting the app.
+
+- **Email.** Verify the sending domain in Resend and create a sending API key. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL` to an address on that domain, and `GADDA_ALERT_TO` to the admin inbox. `GADDA_ALERT_FROM` can supply the sender if `RESEND_FROM_EMAIL` is omitted. With no Resend key, the existing Brevo admin email configuration is used. Customer email sign-in and newsletter confirmation use their existing Brevo settings.
+- **Browser push.** Run `npx web-push generate-vapid-keys` once and set `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, and `WEB_PUSH_SUBJECT` (a `mailto:` contact). Keep the same key pair across restarts. With `DATABASE_URL` configured, open `/admin/crm`, choose **Enable push on this device**, allow browser notifications, then use **Send a test notification**. Each device opts in separately. On iPhone and iPad, open GADDA from its Home Screen icon before enabling push.
+
 ## How the important bits work
 
 - **Consent** (`src/components/store/ConsentProvider.tsx`) — opt-in banner,

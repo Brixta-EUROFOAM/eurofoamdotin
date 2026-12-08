@@ -2,6 +2,7 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomBytes } from "crypto";
 import { notifyAdmin } from "@/lib/admin-notify";
+import { siteUrl } from "@/lib/public-url";
 import { notifyOrderWhatsApp } from "@/lib/gadda-whatsapp-orders";
 import { normalizeAcquisition, type Acquisition } from "@/lib/acquisition";
 import { dataDir, getStoreData } from "@/lib/store";
@@ -215,11 +216,11 @@ export async function createOrder(
     await fs.mkdir(dataDir(), { recursive: true });
     await fs.appendFile(file(), JSON.stringify(order) + "\n", "utf-8");
   }
-  await notifyAdmin({ key: `created-${order.id}`, title: `New ${payment === "online" ? "unpaid online" : "pay-on-delivery"} order ${order.id}`, lines: [
+  await notifyAdmin({ key: `created-${order.id}`, kind: "order", title: `New ${payment === "online" ? "unpaid online" : "pay-on-delivery"} order ${order.id}`, lines: [
     `Order: ${order.id}`, `Customer: ${name}`, `Phone: ${phone}`,
     `Email: ${email}`, `Total: INR ${order.total}`, `Payment: ${payment === "online" ? "NOT PAID YET" : "PAY ON DELIVERY"}`,
     `Delivery: ${city} ${pincode}`, `Source: ${order.acquisition?.source || "unattributed"}`,
-    `Campaign: ${order.acquisition?.campaign || ""}`, "Manage: /admin/orders",
+    `Campaign: ${order.acquisition?.campaign || ""}`, `Manage: ${siteUrl("/admin/orders")}`,
   ] });
   await notifyOrderWhatsApp(order, "received");
   return order;
@@ -542,10 +543,10 @@ export async function applyPaymentLink(link: RazorpayLink): Promise<Order | null
   }
   await saveOrder(order);
   if (link.status === "paid" && was !== "paid") {
-    await notifyAdmin({ key: `paid-${order.id}`, title: `Payment link paid ${order.id}`, lines: [
+    await notifyAdmin({ key: `paid-${order.id}`, kind: "payment", title: `Payment link paid ${order.id}`, lines: [
       `Order: ${order.id}`, `Paid: INR ${link.amount_paid / 100}`, `Customer: ${order.customer.name}`,
       `Phone: ${order.customer.phone}`, `Source: ${order.acquisition?.source || "unattributed"}`,
-      "Status: Payment link paid (verified through Razorpay)", "Manage: /admin/orders",
+      "Status: Payment link paid (verified through Razorpay)", `Manage: ${siteUrl("/admin/orders")}`,
     ] });
     await notifyOrderWhatsApp(order, "paid");
   }
@@ -584,11 +585,11 @@ export async function confirmCheckoutPayment(razorpayOrderId: string, paymentId:
   fresh.checkout = { ...fresh.checkout, status: "paid", paidAt: new Date().toISOString(), paymentId };
   fresh.history = [...(fresh.history || []), { at: new Date().toISOString(), by: "Razorpay", stage: fresh.status, event: "note" as const, note: `Standard Checkout paid ("${paymentId}").` }].slice(-200);
   await saveOrder(fresh);
-  await notifyAdmin({ key: `paid-${fresh.id}`, title: `Payment captured ${fresh.id}`, lines: [
+  await notifyAdmin({ key: `paid-${fresh.id}`, kind: "payment", title: `Payment captured ${fresh.id}`, lines: [
     `Order: ${fresh.id}`, `Captured: INR ${fresh.total}`, `Razorpay payment: ${paymentId}`,
     `Customer: ${fresh.customer.name}`, `Phone: ${fresh.customer.phone}`,
     `Source: ${fresh.acquisition?.source || "unattributed"}`, `Campaign: ${fresh.acquisition?.campaign || ""}`,
-    "Status: PAID (verified through Razorpay)", "Manage: /admin/orders",
+    "Status: PAID (verified through Razorpay)", `Manage: ${siteUrl("/admin/orders")}`,
   ] });
   await notifyOrderWhatsApp(fresh, "paid");
   return fresh;
