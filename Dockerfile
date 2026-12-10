@@ -13,6 +13,7 @@ FROM node:20-alpine AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
+ENV GADDA_APP_ROLE=storefront
 ENV PORT=3000
 ENV HOSTNAME=0.0.0.0
 ENV CMS_DATA_DIR=/app/data
