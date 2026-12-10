@@ -344,7 +344,7 @@ export const POLICIES: Policy[] = [
         <p>
           Only what&apos;s needed: the transport company delivering your order gets your name, phone and address; our
           payment partner Razorpay and our bank process payments; the website runs on our own server in India and is served through Cloudflare&apos;s network, which shields it from attacks. Each is bound to use the
-          data only for that job. If you allow analytics, Google Analytics also receives browsing and event data. We do not intentionally send contact details, precise addresses or phone numbers to Google Analytics. We disclose data to authorities only when Indian law requires it.
+          data only for that job. Resend delivers order and account emails. If you choose Google sign-in, Google and WorkOS handle the sign-in and share your verified email and profile name with GADDA. If you allow analytics, Google Analytics also receives browsing and event data. We do not intentionally send contact details, precise addresses or phone numbers to Google Analytics. We disclose data to authorities only when Indian law requires it.
         </p>
 
         <h2>Your rights</h2>

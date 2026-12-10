@@ -12,7 +12,7 @@ export default function EmailCodeAccess({email,name,onVerified}:{email:string;na
   if(!response.ok)throw new Error(data.error||"Verification failed.");return data;
  }
  async function start(){if(!valid)return;setBusy(true);setError("");setMessage("");
-  try{await api("/api/customer/email/start",{email,name});setSent(email.trim().toLowerCase());setCode("");setMessage("Brevo accepted the email. Check your inbox and spam folder for the six-digit code.");}
+  try{await api("/api/customer/email/start",{email,name});setSent(email.trim().toLowerCase());setCode("");setMessage("Check your inbox and spam folder for the six-digit code.");}
   catch(e){setError((e as Error).message);}finally{setBusy(false);}
  }
  async function verify(){setBusy(true);setError("");

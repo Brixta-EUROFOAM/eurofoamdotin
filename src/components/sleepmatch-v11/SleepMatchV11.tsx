@@ -6,7 +6,7 @@
   - Image-based answer cards on Position, Feel and Priority steps
   - Remotion reserved for subtle masked image reveals, kinetic captions & product reveals
   - Preserves existing recommendation scoring, live pricing, cart, Razorpay checkout,
-    PIN verification, Brevo lead capture & analytics.
+    PIN verification, lead capture & analytics.
 */
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";

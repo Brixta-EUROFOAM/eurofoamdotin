@@ -52,6 +52,8 @@ create table if not exists gadda.customers (
 -- Verification timestamps are distinct from merely supplied contact values.
 alter table gadda.customers add column if not exists email_verified_at timestamptz;
 alter table gadda.customers add column if not exists phone_verified_at timestamptz;
+alter table gadda.customers add column if not exists workos_user_id text;
+create unique index if not exists customers_workos_id_idx on gadda.customers (workos_user_id) where workos_user_id is not null;
 
 create table if not exists gadda.orders (
   id               text primary key,
@@ -67,6 +69,19 @@ create table if not exists gadda.orders (
 create index if not exists orders_created_idx  on gadda.orders (created_at desc);
 create index if not exists orders_customer_idx on gadda.orders (customer_id);
 create index if not exists orders_phone_idx    on gadda.orders (phone);
+
+create table if not exists gadda.shipments (
+  order_id text primary key references gadda.orders(id) on delete cascade,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table gadda.shipments add column if not exists carrier_status text;
+alter table gadda.shipments add column if not exists carrier_event_at timestamptz;
+alter table gadda.shipments add column if not exists carrier_location text;
+alter table gadda.shipments add column if not exists carrier_eta text;
+create unique index if not exists shipments_shiprocket_awb_idx on gadda.shipments ((data->>'awb'))
+  where data->>'provider'='shiprocket';
 
 create table if not exists gadda.events (
   id            bigserial primary key,
@@ -127,6 +142,15 @@ create table if not exists gadda.meta (
   at     timestamptz not null default now()
 );
 
+create table if not exists gadda.newsletter_members (
+  email text primary key,
+  token_hash text not null unique,
+  source text not null,
+  requested_at timestamptz not null,
+  confirmed_at timestamptz,
+  unsubscribed_at timestamptz
+);
+
 create table if not exists gadda.admin_push_devices (
   endpoint  text primary key,
   admin_id  text not null references gadda.admins(id) on delete cascade,
@@ -138,6 +162,7 @@ alter table gadda.store            enable row level security;
 alter table gadda.admins           enable row level security;
 alter table gadda.customers        enable row level security;
 alter table gadda.orders           enable row level security;
+alter table gadda.shipments        enable row level security;
 alter table gadda.events           enable row level security;
 alter table gadda.consent_receipts enable row level security;
 alter table gadda.subscribers      enable row level security;
@@ -145,6 +170,7 @@ alter table gadda.callbacks        enable row level security;
 alter table gadda.media            enable row level security;
 alter table gadda.meta             enable row level security;
 alter table gadda.admin_push_devices enable row level security;
+alter table gadda.newsletter_members enable row level security;
 `;
 
 type G = { _gaddaPool?: Pool; _gaddaReady?: Promise<void> };
@@ -173,13 +199,23 @@ function pool(): Pool {
 export async function db(): Promise<Pool> {
   const p = pool();
   if (!g._gaddaReady) {
-    g._gaddaReady = p
-      .query(SCHEMA_SQL)
-      .then(() => undefined)
-      .catch((e) => {
-        g._gaddaReady = undefined;
-        throw e;
-      });
+    g._gaddaReady = (async () => {
+      const client = await p.connect();
+      try {
+        await client.query("begin");
+        await client.query("select pg_advisory_xact_lock(1420202601)");
+        await client.query(SCHEMA_SQL);
+        await client.query("commit");
+      } catch (error) {
+        await client.query("rollback").catch(() => {});
+        throw error;
+      } finally {
+        client.release();
+      }
+    })().catch(error => {
+      g._gaddaReady = undefined;
+      throw error;
+    });
   }
   await g._gaddaReady;
   return p;

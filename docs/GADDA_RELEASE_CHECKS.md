@@ -9,7 +9,7 @@
 7. With marketing consent and **test** Razorpay keys, verify NO Meta Purchase event is emitted. With valid live keys and a controlled actual paid transaction, verify ONE Purchase event from browser and no event for COD, canceled or failed payment. Ensure GTM doesn't duplicate Meta Pixel events. Ad blockers may prevent delivery.
 8. Cloudflare Web Analytics beacon: use one injection method and verify CSP / consent handling.
 9. Enter manual ad spend in /admin/roas using UTM campaign names. The report is directional, not auditable platform-level ROAS. Avoid overlapping date ranges and review refunds.
-10. Verify Brevo notification delivery (provider acceptance != mailbox delivery), webhook event signature and no duplicated payment messages.
+10. Verify Resend notification delivery (provider acceptance != mailbox delivery), webhook event signature and no duplicated payment messages.
 11. Apply the separate docs/GADDA_CLOUDFLARE_LAUNCH.md dashboard checklist and inspect actual error logs.
 12. After passing tests, push to GitHub and deploy the built image on the actual production host. GitHub Actions success alone does not update Docker running containers.
 13. Meta Lead Ads, Google lead forms, ad-spend OAuth, Google Merchant Center inventory/feed and paid-media setup require separate external account authorization. No credentials or permissions are invented by this patch.

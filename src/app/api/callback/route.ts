@@ -3,7 +3,7 @@ import { addCallback } from "@/lib/leads";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { normalizeAcquisition } from "@/lib/acquisition";
 import { notifyAdmin } from "@/lib/admin-notify";
-import { siteUrl } from "@/lib/public-url";
+import { staffUrl } from "@/lib/public-url";
 import { pruneIfDue } from "@/lib/retention";
 import { clientIp, forbidden, rateLimit, readJson, sameOrigin, tooMany } from "@/lib/security";
 
@@ -37,7 +37,7 @@ export async function POST(request: Request) {
   await notifyAdmin({ key: `callback-${phone}-${at}`, kind: "callback", title: "New callback enquiry", lines: [
     `Name: ${name}`, `Phone: ${phone}`, `Preferred time: ${when || "Any"}`,
     `Message: ${message || "None"}`, `Source: ${acquisition?.source || "unattributed"}`,
-    `Campaign: ${acquisition?.campaign || ""}`, `View: ${siteUrl("/admin/crm")}`,
+    `Campaign: ${acquisition?.campaign || ""}`, `View: ${staffUrl("/admin/crm")}`,
   ] });
   return NextResponse.json({ ok: true });
 }

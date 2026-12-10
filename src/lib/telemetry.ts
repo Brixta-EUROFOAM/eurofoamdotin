@@ -186,6 +186,23 @@ function ranking(values: string[]) {
     .sort((a, b) => b.count - a.count);
 }
 
+const buyerActivity = ["page_view", "product_view", "add_to_cart", "checkout_start", "order_created", "callback_submit", "shipment_lookup", "campaign_click"] as const;
+
+export async function activityCounts(days: number) {
+  const windowDays = Number.isFinite(days) ? Math.min(365, Math.max(1, Math.floor(days))) : 30;
+  if (hasDb()) {
+    const { rows } = await (await db()).query<{ type: string; count: number }>(`
+      select type, count(distinct nullif(session_id,''))::int as count
+      from gadda.events where ts >= now() - make_interval(days => $1) and type=any($2::text[])
+      group by type
+    `, [windowDays, buyerActivity]);
+    return Object.fromEntries(buyerActivity.map(type => [type, rows.find(row => row.type === type)?.count ?? 0]));
+  }
+  const events = await readTelemetryFile(windowDays);
+  return Object.fromEntries(buyerActivity.map(type => [type,
+    new Set(events.filter(event => event.type === type).map(event => event.sessionId).filter(Boolean)).size]));
+}
+
 export async function analyticsSummary(days = 30) {
   const events = await readTelemetry(days);
 

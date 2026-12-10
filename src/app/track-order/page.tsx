@@ -7,7 +7,9 @@ import TrackOrder from "@/components/store/TrackOrder";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Track your order", robots: { index: false, follow: true } };
 
-export default function TrackOrderPage() {
+export default async function TrackOrderPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
+  const { id } = await searchParams;
+  const orderId = typeof id === "string" && /^GD-[A-Z0-9-]{5,26}$/.test(id) ? id : "";
   return (
     <>
       <Header />
@@ -28,7 +30,7 @@ export default function TrackOrderPage() {
         </header>
         <section className="g-section g-section--tight">
           <div className="g-wrap">
-            <TrackOrder />
+            <TrackOrder orderId={orderId} />
           </div>
         </section>
       </main>

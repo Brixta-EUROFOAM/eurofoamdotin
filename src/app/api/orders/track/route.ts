@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { findOrderForTracking, paymentLabel } from "@/lib/orders";
+import { shipmentsForOrders } from "@/lib/order-delivery";
 import { CANCELLED, customerTimeline, eta, getOps } from "@/lib/ops";
 import { clientIp, rateLimit, readJson, sameOrigin, forbidden, tooMany } from "@/lib/security";
 
@@ -24,12 +25,14 @@ export async function POST(request: Request) {
   }
   const { stages } = await getOps();
   const cancelled = order.status === CANCELLED;
+  const shipment = cancelled ? null : (await shipmentsForOrders([order.id])).get(order.id);
   return NextResponse.json({
     id: order.id,
     status: order.status,
     cancelled,
     timeline: cancelled ? [] : customerTimeline(order, stages),
-    eta: cancelled ? null : eta(order, stages),
+    eta: cancelled || shipment?.carrierStatus === "Delivered" ? null : eta(order, stages),
+    shipment,
     createdAt: order.createdAt,
     city: order.customer.city,
     pincode: order.customer.pincode,

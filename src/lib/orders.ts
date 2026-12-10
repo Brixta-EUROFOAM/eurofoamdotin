@@ -2,7 +2,8 @@ import { promises as fs } from "fs";
 import path from "path";
 import { randomBytes } from "crypto";
 import { notifyAdmin } from "@/lib/admin-notify";
-import { siteUrl } from "@/lib/public-url";
+import { notifyOrderEmail, shipmentsForOrders } from "@/lib/order-delivery";
+import { staffUrl } from "@/lib/public-url";
 import { notifyOrderWhatsApp } from "@/lib/gadda-whatsapp-orders";
 import { normalizeAcquisition, type Acquisition } from "@/lib/acquisition";
 import { dataDir, getStoreData } from "@/lib/store";
@@ -211,29 +212,36 @@ export async function createOrder(
   };
 
   if (hasDb()) {
-    await insertOrder(order);
+    const persisted = await insertOrder(order);
+    if (!persisted) {
+      const { rows } = idempotencyKey
+        ? await (await db()).query<{ data: Order }>("select data from gadda.orders where idempotency_key=$1", [idempotencyKey])
+        : { rows: [] };
+      if (rows[0]) return rows[0].data;
+      throw new OrderError("Couldn’t save the order. Please try again.");
+    }
   } else {
     await fs.mkdir(dataDir(), { recursive: true });
     await fs.appendFile(file(), JSON.stringify(order) + "\n", "utf-8");
   }
-  await notifyAdmin({ key: `created-${order.id}`, kind: "order", title: `New ${payment === "online" ? "unpaid online" : "pay-on-delivery"} order ${order.id}`, lines: [
+  await Promise.all([notifyAdmin({ key: `created-${order.id}`, kind: "order", title: `New ${payment === "online" ? "unpaid online" : "pay-on-delivery"} order ${order.id}`, lines: [
     `Order: ${order.id}`, `Customer: ${name}`, `Phone: ${phone}`,
     `Email: ${email}`, `Total: INR ${order.total}`, `Payment: ${payment === "online" ? "NOT PAID YET" : "PAY ON DELIVERY"}`,
     `Delivery: ${city} ${pincode}`, `Source: ${order.acquisition?.source || "unattributed"}`,
-    `Campaign: ${order.acquisition?.campaign || ""}`, `Manage: ${siteUrl("/admin/orders")}`,
-  ] });
-  await notifyOrderWhatsApp(order, "received");
+    `Campaign: ${order.acquisition?.campaign || ""}`, `Manage: ${staffUrl("/admin/orders")}`,
+  ] }), notifyOrderWhatsApp(order, "received"), notifyOrderEmail(order, "Order received", "received")]);
   return order;
 }
 
 /* Insert one order row (also used by the one-time file import). */
 export async function insertOrder(order: Order) {
-  await (await db()).query(
+  const result = await (await db()).query(
     `insert into gadda.orders (id, created_at, status, customer_id, phone, pincode, total, idempotency_key, data)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9) on conflict do nothing`,
     [order.id, order.createdAt, order.status, order.customerId ?? null, order.customer.phone,
      order.customer.pincode, order.total, order.idempotencyKey ?? null, JSON.stringify(order)]
   );
+  return Boolean(result.rowCount);
 }
 
 export async function listOrders(): Promise<Order[]> {
@@ -359,6 +367,7 @@ export async function actOnOrder(
   const now = new Date().toISOString();
   const note = "note" in act && act.note ? String(act.note).replace(/[\r\n]+/g, " ").trim().slice(0, 300) : undefined;
   const history = [...(order.history || [])];
+  const lastStageChange = history.findLast(event => event.event === "moved" || event.event === "cancelled")?.at || order.createdAt;
 
   if (!who.admin && !who.can(order.status)) throw new OpsError("This order isn't in your department right now.");
 
@@ -395,7 +404,16 @@ export async function actOnOrder(
   }
   order.history = history.slice(-200);
   await saveOrder(order);
-  if (order.status !== previousStatus) await notifyOrderWhatsApp(order, "status");
+  if (order.status !== previousStatus) {
+    const stage = stages.find(s => s.id === order.status);
+    const label = order.status === CANCELLED ? "Order cancelled" : stage?.showCustomer ? stage.customerLabel : "";
+    await Promise.all([
+      notifyOrderWhatsApp(order, "status"),
+      label && shipmentsForOrders([order.id]).then(shipments =>
+        notifyOrderEmail(order, label, `stage:${order.status}:${lastStageChange}`, order.status === CANCELLED ? null : shipments.get(order.id))
+      ).catch(() => {}),
+    ]);
+  }
   return order;
 }
 
@@ -546,9 +564,9 @@ export async function applyPaymentLink(link: RazorpayLink): Promise<Order | null
     await notifyAdmin({ key: `paid-${order.id}`, kind: "payment", title: `Payment link paid ${order.id}`, lines: [
       `Order: ${order.id}`, `Paid: INR ${link.amount_paid / 100}`, `Customer: ${order.customer.name}`,
       `Phone: ${order.customer.phone}`, `Source: ${order.acquisition?.source || "unattributed"}`,
-      "Status: Payment link paid (verified through Razorpay)", `Manage: ${siteUrl("/admin/orders")}`,
+      "Status: Payment link paid (verified through Razorpay)", `Manage: ${staffUrl("/admin/orders")}`,
     ] });
-    await notifyOrderWhatsApp(order, "paid");
+    await Promise.all([notifyOrderWhatsApp(order, "paid"), notifyOrderEmail(order, "Payment confirmed", "paid")]);
   }
   return order;
 }
@@ -589,8 +607,8 @@ export async function confirmCheckoutPayment(razorpayOrderId: string, paymentId:
     `Order: ${fresh.id}`, `Captured: INR ${fresh.total}`, `Razorpay payment: ${paymentId}`,
     `Customer: ${fresh.customer.name}`, `Phone: ${fresh.customer.phone}`,
     `Source: ${fresh.acquisition?.source || "unattributed"}`, `Campaign: ${fresh.acquisition?.campaign || ""}`,
-    "Status: PAID (verified through Razorpay)", `Manage: ${siteUrl("/admin/orders")}`,
+    "Status: PAID (verified through Razorpay)", `Manage: ${staffUrl("/admin/orders")}`,
   ] });
-  await notifyOrderWhatsApp(fresh, "paid");
+  await Promise.all([notifyOrderWhatsApp(fresh, "paid"), notifyOrderEmail(fresh, "Payment confirmed", "paid")]);
   return fresh;
 }

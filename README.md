@@ -46,12 +46,17 @@ Rules 2025. **Have a lawyer read them once.**
 | `RAZORPAY_KEY_SECRET` | with the key id | Razorpay API secret; also checks the return-from-payment signature |
 | `RAZORPAY_WEBHOOK_SECRET` | with the key id | Checks webhooks at `/api/payments/razorpay` |
 
-## Admin notifications
+## Staff site and integrations
 
-New orders, verified payments and callback requests can generate admin email and browser push alerts. Configure the server’s `.env` before restarting the app.
+The storefront and staff service share the existing PostgreSQL database. The app creates and extends schema `gadda` at boot. The storefront performs legacy file imports. Staff pages and APIs require the staff hostname once `ADMIN_SITE_URL` is set.
 
-- **Email.** Verify the sending domain in Resend and create a sending API key. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL` to an address on that domain, and `GADDA_ALERT_TO` to the admin inbox. `GADDA_ALERT_FROM` can supply the sender if `RESEND_FROM_EMAIL` is omitted. With no Resend key, the existing Brevo admin email configuration is used. Customer email sign-in and newsletter confirmation use their existing Brevo settings.
-- **Browser push.** Run `npx web-push generate-vapid-keys` once and set `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY`, and `WEB_PUSH_SUBJECT` (a `mailto:` contact). Keep the same key pair across restarts. With `DATABASE_URL` configured, open `/admin/crm`, choose **Enable push on this device**, allow browser notifications, then use **Send a test notification**. Each device opts in separately. On iPhone and iPad, open GADDA from its Home Screen icon before enabling push.
+1. Set `PUBLIC_SITE_URL=https://gadda.store`, `ADMIN_SITE_URL` to your staff HTTPS origin (for example `https://staff.eurofoam.in`), and the existing `DATABASE_URL` in the server’s `.env`. Point the staff hostname to port 3701 via the reverse proxy. Preserve the original Host header. Port 3700 serves the storefront.
+2. Run `docker compose --profile staff up -d --build` during the approved cutover. Staff sign in on the staff hostname with their existing administrator account. Existing browser sessions are specific to their original host. On a fresh database, set a random `ADMIN_SETUP_TOKEN` of at least 24 characters before creating the first admin. For local development with both surfaces on one hostname, leave `ADMIN_SITE_URL` unset.
+3. Verify the sender domain in Resend. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `GADDA_ALERT_TO`. Use **Notifications → Send test email**, then confirm delivery in the inbox. Resend sends order updates, email codes, newsletter confirmation and admin alerts. Historical email records are preserved. Confirmed newsletter membership begins with new opt-ins. Import previous members only from a verified consent export.
+4. Keep the existing Web Push keys on the staff service or generate one stable VAPID key pair with `npx web-push generate-vapid-keys`. Set `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY` and `WEB_PUSH_SUBJECT` (a `mailto:` address). In **Notifications**, enable push and send a test on each staff device. On iPhone or iPad, use the staff site's Home Screen app. Staff must enrol on the new hostname.
+5. Enable Google OAuth in WorkOS AuthKit, register `https://gadda.store/api/customer/google/callback`, and set `WORKOS_CLIENT_ID` and `WORKOS_API_KEY`. Use a WorkOS project dedicated to GADDA customer accounts. Google sign-in returns verified email and a profile name. Customers can save their mobile by verifying it separately. Checkout continues to use the existing optional Fast2SMS or WhatsApp verification settings. Phone messages use provider credit.
+6. Under **Orders & delivery**, enter the courier, AWB and estimated delivery date. For Shiprocket, select it as the tracking source and set a shared `SHIPROCKET_WEBHOOK_TOKEN` of at least 24 characters. Register `https://gadda.store/api/webhooks/delivery` and that security token in Shiprocket. New courier scans update tracking for the matching AWB. Shipping bookings and charges stay in Shiprocket.
+7. **Storefront & banners** includes announcement, hero and offer placements. **Shopping activity** counts distinct opted-in sessions at each step, including banner clicks and callbacks. Payment and order totals come from the order database.
 
 ## How the important bits work
 

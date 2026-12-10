@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import OtpAccountAccess from "@/components/store/OtpAccountAccess";
+import ShipmentDetails from "@/components/store/ShipmentDetails";
+import type { Shipment } from "@/lib/order-delivery";
 import PhoneCodeAccess from "@/components/store/PhoneCodeAccess";
 import { useEffect, useState, type FormEvent } from "react";
 import { money } from "@/lib/catalog";
@@ -13,6 +15,7 @@ type OrderRow = {
   createdAt: string;
   status: string;
   statusLabel?: string;
+  shipment?: Shipment | null;
   total: number;
   payment: string;
   lines: { slug: string; name: string; size: string; height: string; variant?: string; quantity: number; unitPrice: number }[];
@@ -26,7 +29,7 @@ const STATUS: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
-export default function AccountClient() {
+export default function AccountClient({ googleEnabled, googleFailed }: { googleEnabled: boolean; googleFailed: boolean }) {
   const { addItem, openDrawer } = useCart();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
@@ -37,10 +40,10 @@ export default function AccountClient() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [whatsappNumber, setWhatsappNumber] = useState("");
   const [otpEnabled, setOtpEnabled] = useState(false);
-  const [whatsappAvailable, setWhatsappAvailable] = useState(false);
+  const [phoneVerificationAvailable, setPhoneVerificationAvailable] = useState(false);
   useEffect(() => {
     fetch("/api/customer/phone/status", { cache: "no-store" })
-      .then((r) => r.json()).then((x) => { setOtpEnabled(x.otpEnabled === true); setWhatsappAvailable(x.whatsappAvailable === true); }).catch(() => {});
+      .then((r) => r.json()).then((x) => { setOtpEnabled(x.otpEnabled === true); setPhoneVerificationAvailable(x.available === true); }).catch(() => {});
   }, []);
 
   async function loadOrders() {
@@ -149,13 +152,14 @@ export default function AccountClient() {
                 <div className="g-order-top">
                   <b>{o.id}</b>
                   <span className={`g-chip ${o.status === "delivered" ? "g-chip--ok" : o.status === "cancelled" ? "" : "g-chip--indigo"}`}>
-                    {o.statusLabel || STATUS[o.status] || o.status}
+                    {o.shipment?.carrierStatus || o.statusLabel || STATUS[o.status] || o.status}
                   </span>
                 </div>
                 <p style={{ margin: "6px 0 0", color: "var(--g-ink-2)", fontSize: ".93rem" }}>
                   {new Date(o.createdAt).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}.{" "}
                   {o.lines.map((l) => `${l.name} ${l.size} ${l.height} × ${l.quantity}`).join("; ")}. {money(o.total)}
                 </p>
+                <ShipmentDetails shipment={o.shipment} />
                 <button type="button" className="g-btn g-btn--ghost g-btn--sm"
                   style={{ marginTop: 10 }} onClick={() => buyAgain(o)}>Buy again — review current prices</button>
               </div>
@@ -171,14 +175,14 @@ export default function AccountClient() {
           )}
         </section>
 
-        <section className="g-card-flat" aria-labelledby="wa-phone-h" style={{ display: otpEnabled && whatsappAvailable ? undefined : "none" }}>
-          <h2 className="g-h3" id="wa-phone-h">Verified WhatsApp number</h2>
-          <p>Verify a WhatsApp number for your GADDA account and to receive optional order updates. Account sign-in by email remains available.</p>
-          <label className="g-field"><span>Your WhatsApp number</span>
+        <section className="g-card-flat" aria-labelledby="wa-phone-h" style={{ display: otpEnabled && phoneVerificationAvailable ? undefined : "none" }}>
+          <h2 className="g-h3" id="wa-phone-h">Verify your mobile number</h2>
+          <p>Save a verified number for checkout and callback requests. Choose WhatsApp or SMS when offered.</p>
+          <label className="g-field"><span>Your mobile number</span>
             <input type="tel" inputMode="tel" autoComplete="tel-national" value={whatsappNumber || customer.mobile}
-              onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit WhatsApp number" />
+              onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" />
           </label>
-          <PhoneCodeAccess phone={whatsappNumber || customer.mobile} onVerified={(phone) => {
+          <PhoneCodeAccess linkAccount phone={whatsappNumber || customer.mobile} onVerified={(phone) => {
             setCustomer((current) => current ? { ...current, mobile: phone } : current);
             setWhatsappNumber(phone);
           }} />
@@ -230,5 +234,5 @@ export default function AccountClient() {
     );
   }
 
-  return <OtpAccountAccess onSuccess={(verified) => { setCustomer(verified); void loadOrders(); }} />;
+  return <OtpAccountAccess googleEnabled={googleEnabled} googleFailed={googleFailed} onSuccess={(verified) => { setCustomer(verified); void loadOrders(); }} />;
 }

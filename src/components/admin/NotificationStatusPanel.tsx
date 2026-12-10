@@ -23,13 +23,27 @@ export default function NotificationStatusPanel() {
     } catch { setMessage("Retry failed. Check server logs."); }
     finally { setBusy(false); }
   }
-  return <section style={{margin:"28px 0",padding:20,border:"1px solid #ddd",borderRadius:10}}>
-    <h2>Admin notifications</h2>
+  async function testEmail() {
+    setBusy(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/admin/notifications?action=test", { method: "POST" });
+      const result = await response.json();
+      setMessage(result.detail || result.error || "The test response is unavailable.");
+      await load();
+    } catch { setMessage("Couldn’t send the test email."); }
+    finally { setBusy(false); }
+  }
+  return <section className="card card-body">
+    <h2 className="h3">Email and browser push</h2>
     <h3>Email alerts</h3>
     {!info ? <p>Loading alert status…</p> : <>
       <p>{info.configured ? `${info.provider} is configured for admin email` : "Add the Resend API key and a verified sender to the server environment."}</p>
       <p>Accepted {info.counts.accepted||0} · Rejected {info.counts.failed||0} · Uncertain {info.counts.uncertain||0} · Pending {info.counts.pending||0}</p>
-      <button type="button" onClick={retry} disabled={busy||!info.configured||!info.counts.failed} style={{padding:"9px 15px",cursor:"pointer"}}>{busy ? "Retrying…" : "Retry rejected alerts"}</button>
+      <div className="staff-actions mb-3">
+        <button type="button" className="btn btn-primary" onClick={() => void testEmail()} disabled={busy || !info.configured}>Send test email</button>
+        <button type="button" className="btn btn-outline-primary" onClick={() => void retry()} disabled={busy || !info.configured || !info.counts.failed}>Retry rejected alerts</button>
+      </div>
       {info.counts.uncertain>0 && <p role="alert">Check the recorded provider’s activity log before resending an uncertain alert.</p>}
       <ul>{info.recent.map((e,i)=><li key={i}>{e.status.toUpperCase()}: {e.subject}{e.detail ? ` — ${e.detail}` : ""}</li>)}</ul>
       <small>Check the provider’s activity log for inbox delivery.</small>

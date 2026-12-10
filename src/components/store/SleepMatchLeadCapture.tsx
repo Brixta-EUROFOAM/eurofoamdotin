@@ -8,7 +8,7 @@ import { money } from "@/lib/catalog";
 
 type Props = { product: string; concern: string; size: string; height: string; price: number };
 
-/** A voluntary, single-purpose callback request. Reuses the existing CRM + Brevo pipeline.
+/** A voluntary, single-purpose callback request. Reuses the existing CRM and email pipeline.
  *  Never gates quiz results, never pre-checks marketing consent, never exposes visitor IPs. */
 export default function SleepMatchLeadCapture({ product, concern, size, height, price }: Props) {
   const { pin, openPicker } = useLocation();

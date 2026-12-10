@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { isStaffPath, staffOrigin } from "@/lib/public-url";
 
 /*
   Runs before every page and API request (Next 16 "proxy", formerly
@@ -71,6 +72,22 @@ function crossSite(request: NextRequest) {
 
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const staff = isStaffPath(pathname);
+  const origin = staffOrigin();
+  const host = request.headers.get("host")?.toLowerCase();
+  const role = process.env.GADDA_APP_ROLE;
+  if (role === "staff" && !process.env.DATABASE_URL) return new NextResponse("Staff database is required.", { status: 503 });
+  if (!origin && (role === "staff" || (process.env.ADMIN_SITE_URL && staff))) return new NextResponse("Staff hosting configuration is invalid.", { status: 503 });
+
+  if (origin) {
+    const staffHost = host === new URL(origin).host;
+    if (role === "staff" && !staffHost) return new NextResponse(null, { status: 404 });
+    if (staff && (!staffHost || role === "storefront")) return new NextResponse(null, { status: 404 });
+    if (staffHost && !staff) {
+      if (pathname === "/") return NextResponse.redirect(new URL("/admin", origin), 307);
+      if (pathname !== "/manifest.webmanifest") return new NextResponse(null, { status: 404 });
+    }
+  }
 
   // Public canonical host; preserve full path and query string. Cloudflare edge 301 is preferred.
   if (request.headers.get("host")?.split(":")[0].toLowerCase() === "www.gadda.store") {
@@ -96,6 +113,7 @@ export function proxy(request: NextRequest) {
 
   const requestHeaders = new Headers(request.headers);
   requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("x-gadda-surface", staff ? "staff" : pathname === "/newsletter" ? "utility" : "storefront");
   requestHeaders.set("Content-Security-Policy", policy);
 
   const res = NextResponse.next({ request: { headers: requestHeaders } });
@@ -111,10 +129,6 @@ export const config = {
   matcher: [
     {
       source: "/((?!_next/static|_next/image|favicon.ico|icon|apple-icon|robots.txt|sitemap.xml|media/|fonts/|layers/|home/|.*\\.(?:png|jpg|jpeg|webp|avif|svg|ico|woff2?|ttf)$).*)",
-      missing: [
-        { type: "header", key: "next-router-prefetch" },
-        { type: "header", key: "purpose", value: "prefetch" },
-      ],
     },
   ],
 };

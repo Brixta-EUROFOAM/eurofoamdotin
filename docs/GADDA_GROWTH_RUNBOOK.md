@@ -1,17 +1,17 @@
 # GADDA growth operations — launch checklist
 
 ## Emails
-1. Create a Brevo account and verify `gadda.store` sending domain (SPF/DKIM). Confirm `admin@eurofoam.in` receives mail.
-2. In the production Docker host `.env`, set `BREVO_API_KEY`, `GADDA_ALERT_FROM`, `GADDA_ALERT_TO`.
+1. Create a Resend account and verify `gadda.store` sending domain (SPF/DKIM). Confirm `admin@eurofoam.in` receives mail.
+2. In the production Docker host `.env`, set `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `GADDA_ALERT_TO`.
 3. Never commit keys. `.env*` is already ignored. `docker compose up -d --build --force-recreate`.
 4. Place one test pay-on-delivery order and one callback enquiry, then make a test Razorpay payment.
 5. Confirm distinct order-created (unpaid vs COD) and Razorpay-captured alerts. Check logs if email fails.
-6. Email outbox records are created before sending. Definitive Brevo HTTP rejections can be retried at `/admin/crm`. Uncertain network outcomes require checking Brevo logs to avoid a duplicate. `Accepted` means Brevo accepted the API request, not delivery. Do not treat email as the order ledger.
+6. Email outbox records are created before sending. Definitive Resend HTTP rejections can be retried under Notifications on the staff host. Uncertain network outcomes require checking Resend logs to avoid a duplicate. `Accepted` means Resend accepted the API request, not delivery. Do not treat email as the order ledger.
 
 ## Acquisition
 - Use UTM tags on paid ads (for example `?utm_source=meta&utm_medium=paid_social&utm_campaign=guwahati_test`).
 - UTM capture for an identifiable order/enquiry requires visitor marketing consent. Without consent the CRM labels `unattributed`.
-- The internal CRM at `/admin/crm` includes website leads/orders. External Instagram/Google leads still require a separate OAuth/API integration or CSV import.
+- The internal CRM under Notifications on the staff host includes website leads/orders. External Instagram/Google leads still require a separate OAuth/API integration or CSV import.
 - ROAS = verified paid revenue attributed to ads / actual ad spend. Order-created, abandoned checkout, and COD orders are NOT paid revenue.
 
 ## Cloudflare dashboard — apply separately (these are not code changes)

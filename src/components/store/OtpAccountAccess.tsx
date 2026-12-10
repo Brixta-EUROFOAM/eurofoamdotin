@@ -5,7 +5,7 @@ import EmailCodeAccess from "@/components/store/EmailCodeAccess";
 import WhatsAppAccountSignIn from "@/components/store/WhatsAppAccountSignIn";
 
 type Customer={id:string;name:string;email:string;mobile:string;emailVerifiedAt?:string};
-export default function OtpAccountAccess({onSuccess}:{onSuccess:(customer:Customer)=>void}){
+export default function OtpAccountAccess({onSuccess,googleEnabled,googleFailed}:{onSuccess:(customer:Customer)=>void;googleEnabled:boolean;googleFailed:boolean}){
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [password,setPassword]=useState("");
  const [legacy,setLegacy]=useState(false);const [busy,setBusy]=useState(false);const [error,setError]=useState("");
  const [otpEnabled,setOtpEnabled]=useState(false);
@@ -25,6 +25,8 @@ export default function OtpAccountAccess({onSuccess}:{onSuccess:(customer:Custom
   <h1 className="g-h2">Your GADDA account</h1>
   <p className="g-lede">{otpEnabled ? "Sign in or create an account with a one-time email code." : "Sign in with your existing password. Guest checkout remains available; new account creation resumes when verification is enabled."}</p>
   <div className="g-card-flat" style={{padding:24,display:"grid",gap:16}}>
+   {googleEnabled && <a className="g-btn g-btn--ghost" href="/api/customer/google">Continue with Google</a>}
+   {googleFailed && <p className="g-error" role="alert">Google sign-in couldn’t finish. Try again or use a verified email code.</p>}
    {otpEnabled ? <label className="g-field"><span>Full name (first-time customers)</span><input value={name} onChange={e=>setName(e.target.value)} autoComplete="name" maxLength={80} placeholder="Your name" /></label> : null}
    <label className="g-field"><span>Email address</span><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" maxLength={120} placeholder="you@example.com" /></label>
    {otpEnabled && !legacy?<EmailCodeAccess email={email} name={name} onVerified={onSuccess}/>:<form onSubmit={passwordSignIn} style={{display:"grid",gap:12}}>
