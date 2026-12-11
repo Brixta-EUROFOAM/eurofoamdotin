@@ -1,6 +1,6 @@
 # GADDA Mattresses — D2C storefront (v6)
 
-Next.js 16 storefront + built-in admin for GADDA (UMADUTT INDUSTRIES).
+Next.js 16 storefront for GADDA (UMADUTT INDUSTRIES).
 Patterns borrowed from the best Indian mattress D2C sites — announcement
 ticker, PIN-code delivery dates, slide-out cart, sticky mobile dock, mega
 menu, comparison table, quiz, trust strip, FAQ with rich results — rebuilt in
@@ -8,13 +8,21 @@ GADDA's own honest, no-jargon voice. No fake MRPs, countdowns or reviews.
 
 ## Run
 
+From the workspace containing both repositories, install PostgreSQL server tools and start the dedicated local database:
+
 ```bash
-npm install
-cp .env.example .env.local   # fill in the secrets
-npm run dev
+brew install postgresql@18
+npm --prefix staff-eurofoam run db:local
 ```
 
-Deploy as before: `docker compose build && docker compose up -d`.
+In separate terminals from the workspace root:
+
+```bash
+npm --prefix staff-eurofoam run dev
+npm --prefix eurofoamdotin run dev
+```
+
+Staff runs at `http://localhost:3001/admin`, and the storefront runs at `http://localhost:3000`. On the first staff visit, create an owner using the setup token from `staff-eurofoam/.env.development.local`. The database script creates private development profiles with a loopback PostgreSQL connection and separate local secrets. The local profiles leave online payments and outgoing emails off. They use the production `.env.local` files only as a lower-priority environment source.
 
 ## Before going live — fill these in
 
@@ -51,12 +59,10 @@ Rules 2025. **Have a lawyer read them once.**
 The storefront and staff service share the existing PostgreSQL database. The app creates and extends schema `gadda` at boot. The storefront performs legacy file imports. Staff pages and APIs require the staff hostname once `ADMIN_SITE_URL` is set.
 
 1. Set `PUBLIC_SITE_URL=https://gadda.store`, `ADMIN_SITE_URL` to your staff HTTPS origin (for example `https://staff.eurofoam.in`), and the existing `DATABASE_URL` in the server’s `.env`. Point the staff hostname to port 3701 via the reverse proxy. Preserve the original Host header. Port 3700 serves the storefront.
-2. Run `docker compose --profile staff up -d --build` during the approved cutover. Staff sign in on the staff hostname with their existing administrator account. Existing browser sessions are specific to their original host. On a fresh database, set a random `ADMIN_SETUP_TOKEN` of at least 24 characters before creating the first admin. For local development with both surfaces on one hostname, leave `ADMIN_SITE_URL` unset.
+2. Staff sign in on the staff hostname with their existing administrator account. Existing browser sessions are specific to their original host. On a fresh database, set a random `ADMIN_SETUP_TOKEN` of at least 24 characters before creating the first admin.
 3. Verify the sender domain in Resend. Set `RESEND_API_KEY`, `RESEND_FROM_EMAIL` and `GADDA_ALERT_TO`. Use **Notifications → Send test email**, then confirm delivery in the inbox. Resend sends order updates, email codes, newsletter confirmation and admin alerts. Historical email records are preserved. Confirmed newsletter membership begins with new opt-ins. Import previous members only from a verified consent export.
-4. Keep the existing Web Push keys on the staff service or generate one stable VAPID key pair with `npx web-push generate-vapid-keys`. Set `WEB_PUSH_PUBLIC_KEY`, `WEB_PUSH_PRIVATE_KEY` and `WEB_PUSH_SUBJECT` (a `mailto:` address). In **Notifications**, enable push and send a test on each staff device. On iPhone or iPad, use the staff site's Home Screen app. Staff must enrol on the new hostname.
-5. Enable Google OAuth in WorkOS AuthKit, register `https://gadda.store/api/customer/google/callback`, and set `WORKOS_CLIENT_ID` and `WORKOS_API_KEY`. Use a WorkOS project dedicated to GADDA customer accounts. Google sign-in returns verified email and a profile name. Customers can save their mobile by verifying it separately. Checkout continues to use the existing optional Fast2SMS or WhatsApp verification settings. Phone messages use provider credit.
-6. Under **Orders & delivery**, enter the courier, AWB and estimated delivery date. For Shiprocket, select it as the tracking source and set a shared `SHIPROCKET_WEBHOOK_TOKEN` of at least 24 characters. Register `https://gadda.store/api/webhooks/delivery` and that security token in Shiprocket. New courier scans update tracking for the matching AWB. Shipping bookings and charges stay in Shiprocket.
-7. **Storefront & banners** includes announcement, hero and offer placements. **Shopping activity** counts distinct opted-in sessions at each step, including banner clicks and callbacks. Payment and order totals come from the order database.
+4. Under **Orders & delivery**, enter the courier, AWB, tracking link and estimated delivery date.
+5. **Storefront & banners** includes announcement, hero and offer placements. **Shopping activity** counts distinct opted-in sessions at each step, including banner clicks and callbacks. Payment and order totals come from the order database.
 
 ## How the important bits work
 
@@ -71,14 +77,13 @@ The storefront and staff service share the existing PostgreSQL database. The app
   city/state from India Post. Stored in the `gd_pin` cookie.
 - **Cart** — localStorage cart, slide-out drawer, live re-pricing from the
   server (`/api/quote`); orders are always re-priced server-side.
-- **Checkout** — 3 steps, PIN autofill, explicit Terms checkbox (not
-  pre-ticked), optional WhatsApp-updates opt-in, idempotency key against
-  double orders. Pay on delivery or UPI link.
-- **Online payment** (`src/lib/razorpay.ts`) — Razorpay Payment Links: the
-  customer pays on Razorpay's page (no payment script on our site), comes
-  back to `/payment/return`, and a signed webhook confirms it. Both are
-  checked, then the link is re-fetched from Razorpay before an order is
-  marked paid. Staff can send a link by SMS from the /ops board.
+- **Checkout** — guest checkout, PIN autofill, explicit Terms acceptance,
+  optional account creation by email code and an idempotency key for retries.
+  Pay on delivery or online through Razorpay Standard Checkout.
+- **Online payment** — the server creates the Razorpay order from the
+  saved cart total, verifies the returned signature and confirms the captured
+  payment with Razorpay before marking the order paid. Legacy payment links
+  remain supported.
 - **Customer rights** — account page: order history, download my data,
   delete my account.
 - **Security** — per-request CSP nonce + CSRF wall (`src/proxy.ts`), HSTS,

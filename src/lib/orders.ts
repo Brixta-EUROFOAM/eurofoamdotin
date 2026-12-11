@@ -4,7 +4,6 @@ import { randomBytes } from "crypto";
 import { notifyAdmin } from "@/lib/admin-notify";
 import { notifyOrderEmail, shipmentsForOrders } from "@/lib/order-delivery";
 import { staffUrl } from "@/lib/public-url";
-import { notifyOrderWhatsApp } from "@/lib/gadda-whatsapp-orders";
 import { normalizeAcquisition, type Acquisition } from "@/lib/acquisition";
 import { dataDir, getStoreData } from "@/lib/store";
 import { checkPin } from "@/lib/delivery";
@@ -139,6 +138,7 @@ export async function priceLines(input: unknown): Promise<OrderLine[]> {
   const raw = Array.isArray(input) ? (input as InLine[]).slice(0, 20) : [];
   const lines: OrderLine[] = [];
   for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
     const product = products.find((p) => p.slug === item.slug);
     if (!product) continue;
     const size = clip(item.size, 40);
@@ -162,20 +162,22 @@ export async function priceLines(input: unknown): Promise<OrderLine[]> {
 
 export async function createOrder(
   body: Record<string, unknown>,
-  meta: { customerId?: string; phoneVerified?: boolean; whatsappVerified?: boolean } = {}
+  meta: { customerId?: string } = {}
 ): Promise<Order> {
   const name = clip(body.name, 80);
-  const phone = clip(body.phone, 20).replace(/[^\d+]/g, "");
+  const phone = typeof body.phone === "string"
+    ? body.phone.replace(/[^\d]/g, "").replace(/^91(?=\d{10}$)/, "")
+    : "";
   const address = clip(body.address, 300);
   const city = clip(body.city, 80);
-  const pincode = clip(body.pincode, 6).replace(/\D/g, "");
+  const pincode = typeof body.pincode === "string" ? body.pincode.trim() : "";
   const email = clip(body.email, 120);
   const notes = clip(body.notes, 500);
   const payment = body.payment === "online" ? "online" : "pay_on_delivery";
   if (payment === "online" && !razorpayReady()) throw new OrderError("Online payment isn't available right now. Please choose pay on delivery.");
 
-  if (!name || !address || !city) throw new OrderError("Please fill in your name, address and city.");
-  if (phone.replace(/\D/g, "").length < 10) throw new OrderError("Please enter a valid 10-digit phone number.");
+  if (name.length < 2 || address.length < 8 || city.length < 2) throw new OrderError("Please fill in your name, address and city.");
+  if (!/^[6-9]\d{9}$/.test(phone)) throw new OrderError("Please enter a valid 10-digit phone number.");
   if (!/^[1-9]\d{5}$/.test(pincode)) throw new OrderError("Please enter a valid 6-digit PIN code.");
   if (!checkPin(pincode).ok) throw new OrderError("GADDA currently delivers only within Assam and Meghalaya. Contact us if your address is in either state but the PIN was rejected.");
   if (body.acceptTerms !== true) throw new OrderError("Please accept the Terms of Sale to place the order.");
@@ -203,9 +205,7 @@ export async function createOrder(
     notes: notes || undefined,
     acquisition: normalizeAcquisition(body.acquisition),
     customerId: meta.customerId,
-    ...(meta.phoneVerified ? { phoneVerifiedAt: d.toISOString() } : {}),
     termsAcceptedAt: d.toISOString(),
-    whatsappUpdates: body.whatsappUpdates === true && meta.whatsappVerified === true,
     idempotencyKey: idempotencyKey || undefined,
     lines,
     total: lines.reduce((sum, l) => sum + l.lineTotal, 0),
@@ -224,12 +224,12 @@ export async function createOrder(
     await fs.mkdir(dataDir(), { recursive: true });
     await fs.appendFile(file(), JSON.stringify(order) + "\n", "utf-8");
   }
-  await Promise.all([notifyAdmin({ key: `created-${order.id}`, kind: "order", title: `New ${payment === "online" ? "unpaid online" : "pay-on-delivery"} order ${order.id}`, lines: [
+  await Promise.all([notifyAdmin({ key: `created-${order.id}`, title: `New ${payment === "online" ? "unpaid online" : "pay-on-delivery"} order ${order.id}`, lines: [
     `Order: ${order.id}`, `Customer: ${name}`, `Phone: ${phone}`,
     `Email: ${email}`, `Total: INR ${order.total}`, `Payment: ${payment === "online" ? "NOT PAID YET" : "PAY ON DELIVERY"}`,
     `Delivery: ${city} ${pincode}`, `Source: ${order.acquisition?.source || "unattributed"}`,
     `Campaign: ${order.acquisition?.campaign || ""}`, `Manage: ${staffUrl("/admin/orders")}`,
-  ] }), notifyOrderWhatsApp(order, "received"), notifyOrderEmail(order, "Order received", "received")]);
+  ] }), notifyOrderEmail(order, "Order received", "received")]);
   return order;
 }
 
@@ -407,12 +407,11 @@ export async function actOnOrder(
   if (order.status !== previousStatus) {
     const stage = stages.find(s => s.id === order.status);
     const label = order.status === CANCELLED ? "Order cancelled" : stage?.showCustomer ? stage.customerLabel : "";
-    await Promise.all([
-      notifyOrderWhatsApp(order, "status"),
-      label && shipmentsForOrders([order.id]).then(shipments =>
+    if (label) {
+      await shipmentsForOrders([order.id]).then(shipments =>
         notifyOrderEmail(order, label, `stage:${order.status}:${lastStageChange}`, order.status === CANCELLED ? null : shipments.get(order.id))
-      ).catch(() => {}),
-    ]);
+      ).catch(() => {});
+    }
   }
   return order;
 }
@@ -561,12 +560,12 @@ export async function applyPaymentLink(link: RazorpayLink): Promise<Order | null
   }
   await saveOrder(order);
   if (link.status === "paid" && was !== "paid") {
-    await notifyAdmin({ key: `paid-${order.id}`, kind: "payment", title: `Payment link paid ${order.id}`, lines: [
+    await notifyAdmin({ key: `paid-${order.id}`, title: `Payment link paid ${order.id}`, lines: [
       `Order: ${order.id}`, `Paid: INR ${link.amount_paid / 100}`, `Customer: ${order.customer.name}`,
       `Phone: ${order.customer.phone}`, `Source: ${order.acquisition?.source || "unattributed"}`,
       "Status: Payment link paid (verified through Razorpay)", `Manage: ${staffUrl("/admin/orders")}`,
     ] });
-    await Promise.all([notifyOrderWhatsApp(order, "paid"), notifyOrderEmail(order, "Payment confirmed", "paid")]);
+    await notifyOrderEmail(order, "Payment confirmed", "paid");
   }
   return order;
 }
@@ -603,12 +602,12 @@ export async function confirmCheckoutPayment(razorpayOrderId: string, paymentId:
   fresh.checkout = { ...fresh.checkout, status: "paid", paidAt: new Date().toISOString(), paymentId };
   fresh.history = [...(fresh.history || []), { at: new Date().toISOString(), by: "Razorpay", stage: fresh.status, event: "note" as const, note: `Standard Checkout paid ("${paymentId}").` }].slice(-200);
   await saveOrder(fresh);
-  await notifyAdmin({ key: `paid-${fresh.id}`, kind: "payment", title: `Payment captured ${fresh.id}`, lines: [
+  await notifyAdmin({ key: `paid-${fresh.id}`, title: `Payment captured ${fresh.id}`, lines: [
     `Order: ${fresh.id}`, `Captured: INR ${fresh.total}`, `Razorpay payment: ${paymentId}`,
     `Customer: ${fresh.customer.name}`, `Phone: ${fresh.customer.phone}`,
     `Source: ${fresh.acquisition?.source || "unattributed"}`, `Campaign: ${fresh.acquisition?.campaign || ""}`,
     "Status: PAID (verified through Razorpay)", `Manage: ${staffUrl("/admin/orders")}`,
   ] });
-  await Promise.all([notifyOrderWhatsApp(fresh, "paid"), notifyOrderEmail(fresh, "Payment confirmed", "paid")]);
+  await notifyOrderEmail(fresh, "Payment confirmed", "paid");
   return fresh;
 }

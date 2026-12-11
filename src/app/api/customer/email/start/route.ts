@@ -1,12 +1,10 @@
-import { otpEnabled } from "@/lib/gadda-feature-flags";
 import { NextResponse } from "next/server";
-import { startEmailOtp, OtpFailure } from "@/lib/gadda-otp";
+import { emailOtpAvailable, startEmailOtp, OtpFailure } from "@/lib/gadda-otp";
 import { clientIp, forbidden, rateLimit, readJson, sameOrigin, tooMany } from "@/lib/security";
 export const runtime="nodejs";export const dynamic="force-dynamic";
 export async function POST(request:Request){
-  if (!otpEnabled()) return NextResponse.json({ error: "OTP verification is currently disabled." }, { status: 503 });
-
   if(!sameOrigin(request))return forbidden();
+  if (!emailOtpAvailable()) return NextResponse.json({ error: "Email verification is temporarily unavailable." }, { status: 503 });
   if(!rateLimit(`email-otp-start:${clientIp(request)}`,12,60*60_000))return tooMany();
   const b=await readJson<{email?:string;name?:string}>(request,2048);
   if(!b)return NextResponse.json({error:"Invalid request."},{status:400});

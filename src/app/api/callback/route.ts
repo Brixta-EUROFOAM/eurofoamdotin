@@ -34,7 +34,7 @@ export async function POST(request: Request) {
   const at = new Date().toISOString();
   const acquisition = normalizeAcquisition(body.acquisition);
   await addCallback({ at, name, phone, when, message, acquisition });
-  await notifyAdmin({ key: `callback-${phone}-${at}`, kind: "callback", title: "New callback enquiry", lines: [
+  await notifyAdmin({ key: `callback-${phone}-${at}`, title: "New callback enquiry", lines: [
     `Name: ${name}`, `Phone: ${phone}`, `Preferred time: ${when || "Any"}`,
     `Message: ${message || "None"}`, `Source: ${acquisition?.source || "unattributed"}`,
     `Campaign: ${acquisition?.campaign || ""}`, `View: ${staffUrl("/admin/crm")}`,

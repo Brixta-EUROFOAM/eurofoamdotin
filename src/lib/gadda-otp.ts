@@ -13,10 +13,16 @@ const COOLDOWN_MS = 60_000;
 const EMAIL_PER_HOUR = 5;
 const normalize = (s: string) => s.trim().toLowerCase();
 const emailOk = (s: string) => s.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+const configuredSecret = () => process.env.GADDA_OTP_SECRET || process.env.CUSTOMER_SESSION_SECRET || "";
+
+export function emailOtpAvailable() {
+  return process.env.GADDA_EMAIL_OTP_ENABLED !== "false" && hasDb() &&
+    configuredSecret().length >= 32 && Boolean(resendConfig());
+}
 
 function secret() {
-  const s = process.env.GADDA_OTP_SECRET || process.env.CUSTOMER_SESSION_SECRET;
-  if (!s || s.length < 32) throw new OtpFailure("Email verification is not configured. Please contact GADDA.", 503);
+  const s = configuredSecret();
+  if (s.length < 32) throw new OtpFailure("Email verification is not configured. Please contact GADDA.", 503);
   return s;
 }
 function storage() {

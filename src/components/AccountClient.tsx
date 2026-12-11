@@ -4,8 +4,7 @@ import Link from "next/link";
 import OtpAccountAccess from "@/components/store/OtpAccountAccess";
 import ShipmentDetails from "@/components/store/ShipmentDetails";
 import type { Shipment } from "@/lib/order-delivery";
-import PhoneCodeAccess from "@/components/store/PhoneCodeAccess";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { money } from "@/lib/catalog";
 import { useCart } from "@/components/CartProvider";
 
@@ -29,22 +28,14 @@ const STATUS: Record<string, string> = {
   cancelled: "Cancelled",
 };
 
-export default function AccountClient({ googleEnabled, googleFailed }: { googleEnabled: boolean; googleFailed: boolean }) {
+export default function AccountClient({ emailOtpAvailable }: { emailOtpAvailable: boolean }) {
   const { addItem, openDrawer } = useCart();
   const [customer, setCustomer] = useState<Customer | null>(null);
   const [orders, setOrders] = useState<OrderRow[]>([]);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
-  const [whatsappNumber, setWhatsappNumber] = useState("");
-  const [otpEnabled, setOtpEnabled] = useState(false);
-  const [phoneVerificationAvailable, setPhoneVerificationAvailable] = useState(false);
-  useEffect(() => {
-    fetch("/api/customer/phone/status", { cache: "no-store" })
-      .then((r) => r.json()).then((x) => { setOtpEnabled(x.otpEnabled === true); setPhoneVerificationAvailable(x.available === true); }).catch(() => {});
-  }, []);
 
   async function loadOrders() {
     const r = await fetch("/api/customer/orders").catch(() => null);
@@ -61,32 +52,6 @@ export default function AccountClient({ googleEnabled, googleFailed }: { googleE
       .catch(() => {})
       .finally(() => setLoading(false));
   }, []);
-
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setError("");
-    setBusy(true);
-    try {
-      const res = await fetch(mode === "register" ? "/api/customer/register" : "/api/customer/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          mode === "register"
-            ? { name: f.get("name"), email: f.get("email"), mobile: f.get("mobile"), password: f.get("password") }
-            : { email: f.get("email"), password: f.get("password") }
-        ),
-      });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || "Something went wrong. Try again.");
-      setCustomer(body.customer);
-      void loadOrders();
-    } catch (err) {
-      setError((err as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function logout() {
     await fetch("/api/customer/logout", { method: "POST" });
@@ -175,18 +140,6 @@ export default function AccountClient({ googleEnabled, googleFailed }: { googleE
           )}
         </section>
 
-        <section className="g-card-flat" aria-labelledby="wa-phone-h" style={{ display: otpEnabled && phoneVerificationAvailable ? undefined : "none" }}>
-          <h2 className="g-h3" id="wa-phone-h">Verify your mobile number</h2>
-          <p>Save a verified number for checkout and callback requests. Choose WhatsApp or SMS when offered.</p>
-          <label className="g-field"><span>Your mobile number</span>
-            <input type="tel" inputMode="tel" autoComplete="tel-national" value={whatsappNumber || customer.mobile}
-              onChange={(e) => setWhatsappNumber(e.target.value.replace(/\D/g, "").slice(0, 10))} placeholder="10-digit mobile number" />
-          </label>
-          <PhoneCodeAccess linkAccount phone={whatsappNumber || customer.mobile} onVerified={(phone) => {
-            setCustomer((current) => current ? { ...current, mobile: phone } : current);
-            setWhatsappNumber(phone);
-          }} />
-        </section>
         <section className="g-card-flat" aria-labelledby="share-h">
           <h2 className="g-h3" id="share-h">Recommend GADDA</h2>
           <p>Share our mattresses with a friend. No discount or referral reward is currently promised.</p>
@@ -234,5 +187,5 @@ export default function AccountClient({ googleEnabled, googleFailed }: { googleE
     );
   }
 
-  return <OtpAccountAccess googleEnabled={googleEnabled} googleFailed={googleFailed} onSuccess={(verified) => { setCustomer(verified); void loadOrders(); }} />;
+  return <OtpAccountAccess emailOtpAvailable={emailOtpAvailable} onSuccess={(verified) => { setCustomer(verified); void loadOrders(); }} />;
 }

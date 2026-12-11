@@ -3,11 +3,10 @@ import { promises as fs } from "fs";
 import path from "path";
 import { db, hasDb } from "@/lib/db";
 import { dataDir } from "@/lib/store";
-import { notifyAdminDevices, type AdminPushEvent } from "@/lib/admin-push";
 import { resendConfig, sendResendMail, validEmail } from "@/lib/resend-mail";
 
 /** GADDA admin alerts. Only called on the server after a lead/order is persisted. */
-type Alert = { key: string; kind: AdminPushEvent; title: string; lines: string[] };
+type Alert = { key: string; title: string; lines: string[] };
 type State = "pending" | "sending" | "accepted" | "failed" | "uncertain";
 type Provider = "Resend" | "Brevo";
 type Entry = { key: string; subject: string; body: string; state: State; attempts: number; updatedAt: string; detail?: string; provider?: Provider };
@@ -43,7 +42,7 @@ async function getEntry(key: string): Promise<Entry | null> {
   catch { return null; }
 }
 
-async function enqueue(event: Omit<Alert, "kind">) {
+async function enqueue(event: Alert) {
   const key = event.key.slice(0, 160);
   const subject = `[GADDA] ${event.title}`.replace(/[\r\n]/g, " ").slice(0, 180);
   const body = event.lines.join("\n").slice(0, 12000);
@@ -106,15 +105,12 @@ async function deliver(key: string, manual = false): Promise<boolean> {
   }
 }
 
-async function notifyByEmail(event: Alert) {
-  if (emailConfigured()) await deliver(await enqueue(event));
-}
-
 /** Keep provider failures from interrupting lead persistence, checkout or payment webhooks. */
 export async function notifyAdmin(event: Alert): Promise<void> {
-  const results = await Promise.allSettled([notifyByEmail(event), notifyAdminDevices(event.key, event.kind)]);
-  for (const result of results) {
-    if (result.status === "rejected") console.error("[gadda admin alerts] Could not send alert", result.reason?.name);
+  try {
+    if (emailConfigured()) await deliver(await enqueue(event));
+  } catch (error) {
+    console.error("[gadda admin alerts] Could not send alert", (error as Error).name);
   }
 }
 

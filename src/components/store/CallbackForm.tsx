@@ -9,14 +9,13 @@ import { trackGa4Interaction } from "@/lib/ga4-client";
 
 const subscribeToHydration = () => () => {};
 
-export default function CallbackForm({ mattressCheck = false, googleEnabled = false }: { mattressCheck?: boolean; googleEnabled?: boolean }) {
+export default function CallbackForm({ mattressCheck = false }: { mattressCheck?: boolean }) {
   const { analytics, marketing } = useConsent();
   const ready = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const [state, setState] = useState<"idle" | "busy" | "done">("idle");
   const [error, setError] = useState("");
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileRun, setTurnstileRun] = useState(0);
-  const [signedIn, setSignedIn] = useState(false);
   const name = useRef<HTMLInputElement>(null);
   const phone = useRef<HTMLInputElement>(null);
 
@@ -27,7 +26,6 @@ export default function CallbackForm({ mattressCheck = false, googleEnabled = fa
       .then(data => {
         const customer = data?.customer;
         if (!customer || controller.signal.aborted) return;
-        setSignedIn(true);
         if (name.current && !name.current.value) name.current.value = customer.name || "";
         if (phone.current && !phone.current.value) phone.current.value = customer.mobile || "";
       }).catch(() => {});
@@ -74,7 +72,6 @@ export default function CallbackForm({ mattressCheck = false, googleEnabled = fa
   return (
     <form method="post" className="g-card-flat" style={{ display: "grid", gap: 14 }} onSubmit={submit}>
       <h2 className="g-h3">{mattressCheck ? "Send a link and request a call" : "Request a call back"}</h2>
-      {googleEnabled && !signedIn && <p><a className="g-link" href={`/api/customer/google?from=${mattressCheck ? "checker" : "contact"}`}>Continue with Google</a> to reuse your account details.</p>}
       <div className="g-row-2">
         <label className="g-field">
           <span>Name</span>

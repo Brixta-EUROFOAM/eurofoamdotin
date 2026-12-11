@@ -4,6 +4,7 @@ import Footer from "@/components/Footer";
 import CheckoutClient from "@/components/store/CheckoutClient";
 import { BUSINESS } from "@/lib/business";
 import { razorpayReady, razorpayTestMode } from "@/lib/razorpay";
+import { emailOtpAvailable } from "@/lib/gadda-otp";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +18,7 @@ export default function CheckoutPage() {
     <>
       <Header />
       <main id="main" className="g-wrap">
-        <CheckoutClient trialNights={BUSINESS.trialNights} onlinePay={razorpayReady()} testMode={razorpayTestMode()} />
+        <CheckoutClient trialNights={BUSINESS.trialNights} onlinePay={razorpayReady()} testMode={razorpayTestMode()} emailOtpAvailable={emailOtpAvailable()} />
       </main>
       <Footer />
     </>

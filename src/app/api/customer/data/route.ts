@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { CUSTOMER_COOKIE, customerFromSession, deleteCustomer } from "@/lib/customerAuth";
-import { deleteWorkosCustomer } from "@/lib/workos-customer";
 import { ordersForCustomer } from "@/lib/orders";
 import { clientIp, forbidden, rateLimit, sameOrigin, tooMany } from "@/lib/security";
 
@@ -32,7 +31,6 @@ export async function DELETE(request: Request) {
   const jar = await cookies();
   const customer = await customerFromSession(jar.get(CUSTOMER_COOKIE)?.value);
   if (!customer) return NextResponse.json({ error: "Sign in first." }, { status: 401 });
-  if (!(await deleteWorkosCustomer(customer.id))) return NextResponse.json({ error: "The sign-in account could not be removed. Try again shortly." }, { status: 503 });
   await deleteCustomer(customer.id);
   const res = NextResponse.json({ ok: true });
   res.cookies.set(CUSTOMER_COOKIE, "", { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 0 });

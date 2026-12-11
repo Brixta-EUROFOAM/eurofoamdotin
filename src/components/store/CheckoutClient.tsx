@@ -15,7 +15,6 @@ import { recordVerifiedPurchase } from "@/lib/paid-conversions-client";
 import { trackVerifiedGa4Purchase } from "@/lib/ga4-client";
 import TurnstileWidget from "@/components/store/TurnstileWidget";
 import EmailCodeAccess from "@/components/store/EmailCodeAccess";
-import PhoneCodeAccess from "@/components/store/PhoneCodeAccess";
 
 type Done = { id: string; total: number; whatsapp: string | null; payError?: string };
 type Pay = "online" | "pay_on_delivery";
@@ -36,11 +35,13 @@ export default function CheckoutClient({
   trialNights,
   onlinePay = false,
   testMode = false,
+  emailOtpAvailable,
 }: {
   trialNights: number;
   /* Razorpay keys are set (src/lib/razorpay.ts) */
   onlinePay?: boolean;
   testMode?: boolean;
+  emailOtpAvailable: boolean;
 }) {
   const { marketing, analytics } = useConsent();
   const { items, subtotal, clearCart, hydrated } = useCart();
@@ -62,22 +63,16 @@ export default function CheckoutClient({
   const [payment, setPayment] = useState<Pay>("pay_on_delivery");
   const [leaving, setLeaving] = useState(false);
   const [accept, setAccept] = useState(false);
-  const [waUpdates, setWaUpdates] = useState(false);
   const [newsletterOptIn, setNewsletterOptIn] = useState(false);
   const [createAccount, setCreateAccount] = useState(false);
   const [verifiedEmail, setVerifiedEmail] = useState("");
-  const [verifiedPhone, setVerifiedPhone] = useState("");
-  const [verifiedWhatsApp, setVerifiedWhatsApp] = useState("");
-  const [phoneOtpRequired, setPhoneOtpRequired] = useState(false);
-  const [otpEnabled, setOtpEnabled] = useState(false);
-  const [whatsappAvailable, setWhatsappAvailable] = useState(false);
   const [error, setError] = useState("");
   const [sending, setSending] = useState(false);
   const [checkoutReady, setCheckoutReady] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState("");
   const [turnstileRun, setTurnstileRun] = useState(0);
   const [done, setDone] = useState<Done | null>(null);
-  const key = useRef(newKey());
+  const submission = useRef<{ details: string; key: string } | null>(null);
   const started = useRef(false);
 
   useEffect(() => {
@@ -97,17 +92,11 @@ export default function CheckoutClient({
             ...f,
             name: f.name || d.customer.name || "",
             email: f.email || d.customer.email || "",
-            phone: f.phone || (d.customer.mobile || "").replace(/^\+?91/, ""),
+            phone: f.phone || (d.customer.mobile || "").replace(/^\+?91(?=\d{10}$)/, ""),
           }));
         }
       })
       .catch(() => {});
-  }, []);
-
-  // Server determines whether phone OTP is required. The order API also enforces this.
-  useEffect(() => {
-    fetch("/api/customer/phone/status", { cache: "no-store" })
-      .then((r) => r.json()).then((x) => { setPhoneOtpRequired(x.required === true); setOtpEnabled(x.otpEnabled === true); setWhatsappAvailable(x.whatsappAvailable === true); }).catch(() => {});
   }, []);
 
   // PIN → city/state autofill.
@@ -124,13 +113,12 @@ export default function CheckoutClient({
   const stepValid = useMemo(
     () => ({
       contact: form.name.trim().length >= 2 && /^[6-9]\d{9}$/.test(phoneDigits) && (!form.email || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email))
-          && (!phoneOtpRequired || verifiedPhone === phoneDigits)
-          && (!(otpEnabled && createAccount) || (Boolean(form.email) && verifiedEmail === form.email.trim().toLowerCase()))
+          && (!createAccount || (Boolean(form.email) && verifiedEmail === form.email.trim().toLowerCase()))
           && (!newsletterOptIn || Boolean(form.email)),
       address: /^[1-9]\d{5}$/.test(form.pincode) && form.address.trim().length >= 8 && form.city.trim().length >= 2 && info?.ok === true && info.pin === form.pincode,
       payment: accept,
     }),
-    [form, phoneDigits, accept, info, phoneOtpRequired, verifiedPhone, otpEnabled, createAccount, verifiedEmail, newsletterOptIn]
+    [form, phoneDigits, accept, info, createAccount, verifiedEmail, newsletterOptIn]
   );
 
   function go(next: Step) {
@@ -146,9 +134,7 @@ export default function CheckoutClient({
         current === "contact"
           ? newsletterOptIn && !form.email
               ? "Enter your email to receive the newsletter confirmation, or untick the newsletter option."
-              : phoneOtpRequired && verifiedPhone !== phoneDigits
-              ? "Verify your WhatsApp number with the received code to continue."
-              : otpEnabled && createAccount && verifiedEmail !== form.email.trim().toLowerCase()
+              : createAccount && verifiedEmail !== form.email.trim().toLowerCase()
               ? "Verify your email code or untick account creation to continue as a guest."
               : "Enter your name and a 10-digit mobile number."
           : "Enter a full address and a verified delivery PIN in Assam or Meghalaya."
@@ -170,26 +156,30 @@ export default function CheckoutClient({
     setSending(true);
     setError("");
     try {
+      const order = {
+        name: form.name,
+        phone: phoneDigits,
+        email: form.email,
+        address: [form.address, form.landmark && `Landmark: ${form.landmark}`].filter(Boolean).join(", "),
+        city: [form.city, form.state].filter(Boolean).join(", "),
+        pincode: form.pincode,
+        notes: form.notes,
+        website: form.website,
+        payment,
+        acceptTerms: true,
+        newsletterOptIn,
+        items: items.map((i) => ({ slug: i.slug, size: i.size, height: i.height, variant: i.variant, quantity: i.quantity })),
+      };
+      const details = JSON.stringify(order);
+      if (submission.current?.details !== details) submission.current = { details, key: newKey() };
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          name: form.name,
-          phone: phoneDigits,
-          email: form.email,
-          address: [form.address, form.landmark && `Landmark: ${form.landmark}`].filter(Boolean).join(", "),
-          city: [form.city, form.state].filter(Boolean).join(", "),
-          pincode: form.pincode,
-          notes: form.notes,
-          website: form.website,
-          payment,
-          acceptTerms: true,
+          ...order,
           turnstileToken,
-          whatsappUpdates: otpEnabled && whatsappAvailable && waUpdates,
-           newsletterOptIn,
-          idempotencyKey: key.current,
+          idempotencyKey: submission.current.key,
           acquisition: getAcquisition(marketing),
-          items: items.map((i) => ({ slug: i.slug, size: i.size, height: i.height, variant: i.variant, quantity: i.quantity })),
         }),
       });
       const data = await res.json().catch(() => ({}));
@@ -320,7 +310,7 @@ export default function CheckoutClient({
   return (
     <form className="g-checkout" onSubmit={placeOrder} noValidate>
       <div>
-        <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" onReady={() => setCheckoutReady(true)} onError={() => setError("Could not load secure payment checkout. Refresh the page.")} />
+        {onlinePay && <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" onReady={() => setCheckoutReady(true)} onError={() => setError("Could not load secure payment checkout. Refresh the page.")} />}
         <h1 className="g-h2" style={{ marginBottom: 18 }}>
           Checkout
         </h1>
@@ -366,13 +356,11 @@ export default function CheckoutClient({
                 <small>For the order receipt.</small>
               </label>
             </div>
-            <PhoneCodeAccess phone={phoneDigits} required={phoneOtpRequired} onVerified={(phone, channel) => { setVerifiedPhone(phone); setVerifiedWhatsApp(channel === "whatsapp" ? phone : ""); }} />
-            {phoneOtpRequired ? <p className="g-note" style={{ margin: 0, textAlign: "left" }}>WhatsApp OTP confirmation is required for ordering.</p> : null}
-            <label className="g-check" style={{ display: otpEnabled ? undefined : "none" }}>
-              <input type="checkbox" checked={createAccount} disabled={!otpEnabled} onChange={(e) => setCreateAccount(e.target.checked)} />
+            {emailOtpAvailable && <label className="g-check">
+              <input type="checkbox" checked={createAccount} onChange={(e) => setCreateAccount(e.target.checked)} />
               <span>Save my details with a GADDA account (verify by email, no password). Optional; guest checkout is available.</span>
-            </label>
-            {otpEnabled && createAccount ? <EmailCodeAccess email={form.email} name={form.name} onVerified={(customer) => {
+            </label>}
+            {emailOtpAvailable && createAccount ? <EmailCodeAccess email={form.email} name={form.name} onVerified={(customer) => {
               setVerifiedEmail(customer.email);
               setForm((f) => ({ ...f, email: customer.email, name: f.name || customer.name }));
             }} /> : null}
@@ -500,10 +488,6 @@ export default function CheckoutClient({
                 </Link>
                 . My details are used only to deliver this order.
               </span>
-            </label>
-            <label className="g-check" style={{ display: otpEnabled && whatsappAvailable ? undefined : "none" }}>
-              <input type="checkbox" checked={waUpdates} disabled={!otpEnabled || !whatsappAvailable || verifiedWhatsApp !== phoneDigits} onChange={(e) => setWaUpdates(e.target.checked)} />
-              <span>Send me order confirmations, payment and delivery updates on WhatsApp (optional; verify this WhatsApp number first). Reply STOP at any time.</span>
             </label>
 
             <TurnstileWidget key={turnstileRun} action="order" onToken={setTurnstileToken} />

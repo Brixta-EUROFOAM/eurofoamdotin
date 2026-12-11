@@ -52,8 +52,6 @@ create table if not exists gadda.customers (
 -- Verification timestamps are distinct from merely supplied contact values.
 alter table gadda.customers add column if not exists email_verified_at timestamptz;
 alter table gadda.customers add column if not exists phone_verified_at timestamptz;
-alter table gadda.customers add column if not exists workos_user_id text;
-create unique index if not exists customers_workos_id_idx on gadda.customers (workos_user_id) where workos_user_id is not null;
 
 create table if not exists gadda.orders (
   id               text primary key,
@@ -151,13 +149,6 @@ create table if not exists gadda.newsletter_members (
   unsubscribed_at timestamptz
 );
 
-create table if not exists gadda.admin_push_devices (
-  endpoint  text primary key,
-  admin_id  text not null references gadda.admins(id) on delete cascade,
-  p256dh    text not null,
-  auth      text not null
-);
-
 alter table gadda.store            enable row level security;
 alter table gadda.admins           enable row level security;
 alter table gadda.customers        enable row level security;
@@ -169,26 +160,58 @@ alter table gadda.subscribers      enable row level security;
 alter table gadda.callbacks        enable row level security;
 alter table gadda.media            enable row level security;
 alter table gadda.meta             enable row level security;
-alter table gadda.admin_push_devices enable row level security;
 alter table gadda.newsletter_members enable row level security;
 `;
 
 type G = { _gaddaPool?: Pool; _gaddaReady?: Promise<void> };
 const g = globalThis as unknown as G;
 
+function databaseUrl() {
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.GADDA_REMOTE_DEV === "true"
+  ) {
+    const remote = process.env.GADDA_LOCAL_DATABASE_URL || "";
+    const target = new URL(remote);
+
+    if (
+      target.protocol !== "postgresql:" ||
+      target.hostname !== "100.106.235.121" ||
+      target.port !== "55432" ||
+      target.pathname !== "/gadda" ||
+      target.search || target.hash
+    ) {
+      throw new Error("Invalid remote development database");
+    }
+
+    return remote;
+  }
+
+  if (process.env.NODE_ENV !== "development") return process.env.DATABASE_URL;
+  const local = process.env.GADDA_LOCAL_DATABASE_URL;
+  if (!local) return undefined;
+  const url = new URL(local);
+  if (url.protocol !== "postgresql:" || url.hostname !== "127.0.0.1" ||
+      url.port !== "55432" || url.pathname !== "/gadda_dev" || url.search || url.hash) {
+    throw new Error("Development requires the isolated GADDA database on 127.0.0.1:55432.");
+  }
+  return local;
+}
+
 export function hasDb() {
-  return Boolean(process.env.DATABASE_URL);
+  return Boolean(databaseUrl());
 }
 
 function pool(): Pool {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
+  const connectionString = databaseUrl();
+  if (!connectionString) throw new Error("DATABASE_URL is not set");
   if (!g._gaddaPool) {
     g._gaddaPool = new Pool({
-      connectionString: process.env.DATABASE_URL,
+      connectionString,
       max: 8,
       idleTimeoutMillis: 30_000,
       connectionTimeoutMillis: 8_000,
-      ssl: process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
+      ssl: process.env.NODE_ENV !== "development" && process.env.DATABASE_SSL === "true" ? { rejectUnauthorized: false } : undefined,
     });
     g._gaddaPool.on("error", (e) => console.error("[db] idle client error", e.message));
   }
@@ -198,6 +221,13 @@ function pool(): Pool {
 /* Ready-to-use pool; creates the schema + tables the first time. */
 export async function db(): Promise<Pool> {
   const p = pool();
+  if (
+    process.env.NODE_ENV === "development" &&
+    process.env.GADDA_REMOTE_DEV === "true"
+  ) {
+    return p;
+  }
+
   if (!g._gaddaReady) {
     g._gaddaReady = (async () => {
       const client = await p.connect();
