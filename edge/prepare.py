@@ -36,11 +36,27 @@ with tempfile.TemporaryDirectory(dir=edge) as temp:
     if not any(dest.iterdir()):
         raise SystemExit('No tracked optimized product assets. Commit V2 first.')
     image = dest / 'ead12e0609138134ba97-768.webp'
-    html = (edge / 'landing.template.html').read_text()
-    html = html.replace('{{IMAGE}}', base64.b64encode(image.read_bytes()).decode('ascii'))
+    if not image.is_file():
+        raise SystemExit('Expected GADDA Pro image missing from tracked assets.')
     preview = stage / 'edge-preview/gadda-pro'
     preview.mkdir(parents=True)
-    (preview / 'index.html').write_text(html)
+    campaign = edge / 'campaign-assets'
+    html = (edge / 'landing.template.html').read_text()
+    script = (edge / 'campaign.js').read_text()
+    if '</script' in script.lower():
+        raise SystemExit('Unsafe inline script terminator.')
+    script_hash = base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode('ascii')
+    html = html.replace('{{SCRIPT}}', script)
+    html = html.replace('{{HERO}}', base64.b64encode((campaign / 'hero.webp').read_bytes()).decode('ascii'))
+    for marker, name in [('FIGHT', 'fight'), ('ALARM', 'alarm'), ('LIGHTS', 'lights-out')]:
+        data = (campaign / (name + '.webp')).read_bytes()
+        filename = name + '-' + hashlib.sha256(data).hexdigest()[:20] + '.webp'
+        (preview / filename).write_bytes(data)
+        html = html.replace('{{' + marker + '}}', '/edge-preview/gadda-pro/' + filename)
+    if re.search(r'\{\{[A-Z]+\}\}', html):
+        raise SystemExit('Unresolved campaign template marker.')
+    (preview / 'index.html').write_text(html, encoding='utf-8')
+    print('Campaign initial HTML:', len(html.encode('utf-8')), 'bytes (before compression)')
     if args.next_static:
         source = args.next_static.expanduser().resolve()
         if not (source / 'chunks').is_dir():
@@ -60,7 +76,7 @@ with tempfile.TemporaryDirectory(dir=edge) as temp:
             out.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(item, out)
         routes.append('gadda.store/_next/static/*')
-    headers = """/*
+    headers = f"""/*
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
@@ -73,7 +89,7 @@ with tempfile.TemporaryDirectory(dir=edge) as temp:
   ! Cache-Control
   Cache-Control: public, max-age=60
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'none'; img-src data:; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self' data: https://challenges.cloudflare.com; style-src 'unsafe-inline'; script-src 'sha256-{script_hash}' https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'
 """
     if args.next_static:
         headers += '/_next/static/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n'

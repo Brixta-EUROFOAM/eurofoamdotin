@@ -26,3 +26,7 @@ refactoring these into a public shell and live same-origin APIs.
 
 Rollback: remove only this Worker's routes in the Cloudflare dashboard (or delete
 this Worker). Do not delete the existing DNS record or Cloudflare Tunnel.
+
+## Athlete recovery ad landing
+
+`/edge-preview/gadda-pro/` now contains the campaign landing, with a direct buy path and optional callback form. The hero is embedded in HTML; three campaign posters are lazy-loaded. The form posts to the existing `/api/callback` and uses `/api/turnstile/config` on intent, not page load. Contact details are never embedded in assets or URLs. Optional first-party analytics and campaign attribution respect the existing consent cookie and GPC/DNT. No Meta Pixel is loaded directly here. Keep the landing noindex; the product page is canonical. Test the actual CRM callback, Turnstile and attribution before directing ads here. Use only the existing narrow Workers routes.
