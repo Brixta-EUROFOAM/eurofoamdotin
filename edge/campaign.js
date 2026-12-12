@@ -31,7 +31,7 @@
   }
   const id = prefix => prefix+'-'+(crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2));
   let viewed = false;
-  function track(type,label) {
+  function track(type,label,extra={}) {
     if (!consent().analytics) return;
     try {
       const vk='eurofoam-visitor-v1', sk='eurofoam-session-v1';
@@ -41,12 +41,19 @@
       if (!s?.id || Date.now()-s.lastActivity>=1800000) s={id:id('session')};
       s.lastActivity=Date.now();localStorage.setItem(sk,JSON.stringify(s));
       const a=acquisition()||{};
-      const body=JSON.stringify({type,label,visitorId,sessionId:s.id,path:location.pathname,productSlug:'gadda-pro',device:innerWidth<640?'mobile':innerWidth<1024?'tablet':'desktop',viewportWidth:innerWidth,utmSource:a.source,utmMedium:a.medium,utmCampaign:a.campaign});
+      const body=JSON.stringify({type,label,visitorId,sessionId:s.id,path:location.pathname,productSlug:'gadda-pro',device:deviceCategory()+' '+osCategory(),viewportWidth:innerWidth,utmSource:a.source,utmMedium:a.medium,utmCampaign:a.campaign,
+        referrer:consent().marketing?referralHost():undefined,
+        depth:extra.depth,
+        durationSeconds:extra.durationSeconds,
+        value:extra.value});
       const blob=new Blob([body],{type:'application/json'});
       if (!navigator.sendBeacon?.('/api/telemetry',blob)) void fetch('/api/telemetry',{method:'POST',headers:{'Content-Type':'application/json'},body,keepalive:true}).catch(()=>{});
     } catch {}
   }
-  function pageView(){if (!viewed && consent().analytics){viewed=true;track('page_view','athlete_recovery_edge');}}
+  function pageView(){if (!viewed && consent().analytics){viewed=true;measurementStart=Date.now();
+        engagementSent=false;
+        recordedDepth.clear();
+        track('page_view',pageLabel());}}
   const initial=consent(); $('analytics').checked=initial.analytics===true; $('marketing').checked=initial.marketing===true;
   if (optOut()) { $('analytics').disabled=true; $('marketing').disabled=true; $('privacy-status').textContent='Your browser privacy signal keeps optional tracking off.'; }
   function saveConsent(allow) {
@@ -96,5 +103,227 @@
     finally{busy=false;if(!sent){button.disabled=false;button.textContent='Request my callback →';}}
   });
   window.addEventListener('gadda-edge-add',()=>track('add_to_cart','edge_purchase'));
+
+  // GADDA_RECOVERY_CONCIERGE_V1
+  (() => {
+    const invite = document.getElementById('recovery-invite');
+    if (!invite) return;
+
+    let dismissed = false;
+    let opened = false;
+    let checkoutStarted = false;
+
+    const close = () => {
+      dismissed = true;
+      invite.hidden = true;
+    };
+
+    function selection(id) {
+      const field = document.getElementById(id);
+      return field?.selectedOptions?.[0]?.textContent?.trim() || '';
+    }
+
+    function message() {
+      const size = selection('buy-size');
+      const height = selection('buy-height');
+      const core = selection('buy-core');
+      return [
+        'Hi GADDA! I am interested in GADDA Pro.',
+        size ? 'Size: ' + size : '',
+        height ? 'Thickness: ' + height : '',
+        core ? 'Support: ' + core : '',
+        'Please confirm the current price and delivery.'
+      ].filter(Boolean).join('\n');
+    }
+
+    document.querySelectorAll('[data-recovery-wa]')
+      .forEach(link => {
+        link.addEventListener('click', () => {
+          link.href = 'https://wa.me/919957486346?text='
+            + encodeURIComponent(message());
+
+          track('campaign_click',
+            'edge_whatsapp_' + link.dataset.recoveryWa);
+
+          close();
+        });
+      });
+
+    document.querySelectorAll('[data-recovery-dismiss]')
+      .forEach(button => button.addEventListener('click', close));
+
+    document.querySelector('[data-recovery-callback]')
+      ?.addEventListener('click', () => {
+        track('campaign_click', 'edge_recovery_callback');
+        close();
+      });
+
+    document.getElementById('buy-submit')
+      ?.addEventListener('click', () => {
+        checkoutStarted = true;
+        close();
+      });
+
+    document.getElementById('lead-form')
+      ?.addEventListener('focusin', close);
+
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !invite.hidden) close();
+    });
+
+    function offer() {
+      if (dismissed || opened || checkoutStarted) return;
+      if (document.visibilityState !== 'visible') return;
+      if (document.activeElement?.matches(
+        'input, select, textarea, button'
+      )) return;
+
+      opened = true;
+      invite.hidden = false;
+
+      track('campaign_click', 'edge_recovery_invite_shown');
+    }
+
+    setTimeout(offer, 25000);
+  })();
+
+
+  // GADDA_INTELLIGENCE_V2
+
+  let measurementStart = 0;
+  let engagementSent = false;
+  const recordedDepth = new Set();
+
+  function deviceCategory() {
+    return innerWidth < 640 ? 'mobile'
+      : innerWidth < 1024 ? 'tablet' : 'desktop';
+  }
+
+  function osCategory() {
+    const ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) return 'Android';
+    if (/iPhone|iPad|iPod/i.test(ua) ||
+        (/Macintosh/i.test(ua) &&
+         navigator.maxTouchPoints > 1)) return 'iOS';
+    if (/Windows/i.test(ua)) return 'Windows';
+    if (/Macintosh|Mac OS/i.test(ua)) return 'macOS';
+    if (/CrOS/i.test(ua)) return 'ChromeOS';
+    if (/Linux/i.test(ua)) return 'Linux';
+    return 'Unknown';
+  }
+
+  function referralHost() {
+    try {
+      const host = new URL(document.referrer).hostname;
+      return host === location.hostname ? '' : host;
+    } catch { return ''; }
+  }
+
+  function safeLabel(value) {
+    return String(value || '')
+      .replace(/×/g,'x')
+      .replace(/[^a-zA-Z0-9 ._-]/g,' ')
+      .replace(/\d{10,}/g,'')
+      .trim().slice(0,80);
+  }
+
+  function pageLabel() {
+    const creative = consent().marketing
+      ? safeLabel(params.get('utm_content')) : '';
+    return safeLabel(
+      'athlete_recovery_edge' +
+      (creative ? ' ad ' + creative : '')
+    );
+  }
+
+  for (const field of [
+    'buy-group','buy-size','buy-height','buy-core'
+  ]) {
+    document.getElementById(field)
+      ?.addEventListener('change', event => {
+        if (!consent().analytics) return;
+        track('campaign_click',safeLabel(
+          'edge_config_' + field + ' ' + event.target.value
+        ));
+      });
+  }
+
+  document.getElementById('buy-submit')
+    ?.addEventListener('click', () => {
+      const price = Number(
+        (document.getElementById('buy-price')
+          ?.textContent || '').replace(/[^\d]/g,'')
+      );
+      track('campaign_click','edge_checkout_requested',
+        {value:price || undefined});
+    });
+
+  window.addEventListener('scroll', () => {
+    if (!consent().analytics) return;
+
+    const maximum = Math.max(
+      document.documentElement.scrollHeight-innerHeight,1
+    );
+    const depth = Math.round(scrollY/maximum*100);
+
+    for (const level of [25,50,75,100]) {
+      if (depth>=level && !recordedDepth.has(level)) {
+        recordedDepth.add(level);
+        track('scroll_depth','edge_scroll',{depth:level});
+      }
+    }
+  },{passive:true});
+
+  function finishEngagement() {
+    if (!consent().analytics ||
+        !measurementStart || engagementSent) return;
+
+    engagementSent=true;
+
+    track('page_engagement','edge_engagement',{
+      durationSeconds:Math.min(
+        86400,Math.round((Date.now()-measurementStart)/1000)
+      )
+    });
+  }
+
+  window.addEventListener('pagehide',finishEngagement);
+
+  document.addEventListener('visibilitychange',()=>{
+    if(document.visibilityState==='hidden')
+      finishEngagement();
+  });
+
+  const privacy=document.getElementById('gd-privacy');
+
+  if(privacy && !optOut() && consent().v!==2)
+    privacy.hidden=false;
+
+  $('gd-accept')?.addEventListener('click',()=>{
+    $('analytics').checked=true;
+    $('marketing').checked=true;
+    saveConsent(true);
+    privacy.hidden=true;
+  });
+
+  $('gd-reject')?.addEventListener('click',()=>{
+    saveConsent(false);
+    privacy.hidden=true;
+  });
+
+  $('gd-custom')?.addEventListener('click',()=>{
+    const preferences=$('analytics')?.closest('details');
+    if(preferences){
+      preferences.open=true;
+      preferences.scrollIntoView({block:'center'});
+    }
+  });
+
+  for(const choice of ['save','reject']){
+    $(choice)?.addEventListener('click',()=>{
+      if(privacy) privacy.hidden=true;
+    });
+  }
+
   button.disabled=false;updateLinks();pageView();
 })();
