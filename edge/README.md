@@ -30,3 +30,6 @@ this Worker). Do not delete the existing DNS record or Cloudflare Tunnel.
 ## Athlete recovery ad landing
 
 `/edge-preview/gadda-pro/` now contains the campaign landing, with a direct buy path and optional callback form. The hero is embedded in HTML; three campaign posters are lazy-loaded. The form posts to the existing `/api/callback` and uses `/api/turnstile/config` on intent, not page load. Contact details are never embedded in assets or URLs. Optional first-party analytics and campaign attribution respect the existing consent cookie and GPC/DNT. No Meta Pixel is loaded directly here. Keep the landing noindex; the product page is canonical. Test the actual CRM callback, Turnstile and attribution before directing ads here. Use only the existing narrow Workers routes.
+
+## Purchase-first campaign
+Run `python3 edge/refresh-prices.py` before publishing catalogue price changes, then `npm run edge:deploy`. The snapshot contains only public prices. Standard configurations are displayed locally, and `/api/quote` is checked on purchase. Changed prices require another confirmation. Existing cart lines are preserved. Custom sizing uses the full shop. No payment or lead is created by the snapshot job.

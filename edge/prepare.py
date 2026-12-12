@@ -43,11 +43,26 @@ with tempfile.TemporaryDirectory(dir=edge) as temp:
     campaign = edge / 'campaign-assets'
     html = (edge / 'landing.template.html').read_text()
     script = (edge / 'campaign.js').read_text()
+    snapshot = json.loads((edge / 'price-snapshot.json').read_text())
+    if len(snapshot['lines']) != 96:
+        raise SystemExit('Expected 96 verified standard configurations.')
+    buy_script = (edge / 'purchase.js').read_text().replace('{{PRICEJSON}}', json.dumps(snapshot, ensure_ascii=True, separators=(',', ':')).replace('<', '\\u003c'))
+    script += '\n' + buy_script
+    default_price = next(x['unitPrice'] for x in snapshot['lines'] if x['size'] == 'Queen 75 × 60 in' and x['height'] == '6 inch' and x['variant'] == '32D HR foam')
+    def rupees(n):
+        s = str(n)
+        return '₹' + (s if len(s) <= 3 else ','.join([s[:-3][::-1][i:i+2][::-1] for i in range(0,len(s)-3,2)][::-1] + [s[-3:]]))
+    html = html.replace('{{FROMPRICE}}', rupees(min(x['unitPrice'] for x in snapshot['lines']))).replace('{{QUEENPRICE}}', rupees(default_price))
+
     if '</script' in script.lower():
         raise SystemExit('Unsafe inline script terminator.')
     script_hash = base64.b64encode(hashlib.sha256(script.encode('utf-8')).digest()).decode('ascii')
     html = html.replace('{{SCRIPT}}', script)
-    html = html.replace('{{HERO}}', base64.b64encode((campaign / 'hero.webp').read_bytes()).decode('ascii'))
+    hero_data = (campaign / 'hero.webp').read_bytes()
+    hero_name = 'hero-' + hashlib.sha256(hero_data).hexdigest()[:20] + '.webp'
+    (preview / hero_name).write_bytes(hero_data)
+    html = html.replace('{{HERO}}', '/edge-preview/gadda-pro/' + hero_name)
+    html = html.replace('{{PRODUCT}}', base64.b64encode(image.read_bytes()).decode('ascii'))
     for marker, name in [('FIGHT', 'fight'), ('ALARM', 'alarm'), ('LIGHTS', 'lights-out')]:
         data = (campaign / (name + '.webp')).read_bytes()
         filename = name + '-' + hashlib.sha256(data).hexdigest()[:20] + '.webp'

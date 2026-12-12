@@ -95,5 +95,6 @@
     }catch(err){say(err.message||'Could not send. Please try again.');token='';if(widget!==null)try{window.turnstile.reset(widget);}catch{}}
     finally{busy=false;if(!sent){button.disabled=false;button.textContent='Request my callback →';}}
   });
+  window.addEventListener('gadda-edge-add',()=>track('add_to_cart','edge_purchase'));
   button.disabled=false;updateLinks();pageView();
 })();
