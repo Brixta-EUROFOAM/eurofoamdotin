@@ -1,0 +1,19 @@
+/* GADDA Pro ad landing: no global typography or checkout overrides. */
+.gd-pro-hook { font-size:clamp(1.1rem,3vw,1.45rem); font-weight:750; line-height:1.2; margin:12px 0 6px; }
+.gd-pro-sheet-intro { padding:12px 14px; background:#f6f2e9; color:#272820; border-radius:10px; margin-bottom:12px; }
+.gd-pro-sheet-intro strong { font-size:1.12rem; }
+.gd-pro-sheet-intro p { margin:5px 0; font-size:.9rem; }
+.gd-pro-sheet-intro small { display:block; font-size:.82rem; }
+.gd-pro-sheet-help { padding:8px 16px; text-align:center; flex-shrink:0; font-size:.86rem; }
+.gd-pro-sheet-help a,.gd-pro-help-link { color:#17633b; text-decoration:underline; font-weight:650; }
+.gd-pro-help-link { display:block; padding:12px 0; text-align:center; }
+.gd-pro-assist { position:fixed; z-index:35; bottom:calc(105px + env(safe-area-inset-bottom,0px)); right:16px; width:min(320px,calc(100vw - 32px)); padding:18px; background:#fff; color:#272820; border:1px solid #d8d8ca; border-radius:14px; box-shadow:0 12px 36px #0002; }
+.gd-pro-assist strong,.gd-pro-assist small { display:block; padding-right:25px; }
+.gd-pro-assist strong { font-size:1.12rem; line-height:1.25; margin-top:7px; }
+.gd-pro-assist small { color:#17633b; font-weight:750; letter-spacing:.06em; }
+.gd-pro-assist p { font-size:.9rem; margin:8px 0 12px; }
+.gd-pro-assist a { display:block; background:#17633b; color:white; border-radius:8px; text-align:center; padding:12px; font-weight:700; }
+.gd-pro-assist-close { position:absolute; top:6px; right:6px; min-width:44px; min-height:44px; background:none; border:0; font-size:24px; color:#272820; }
+.g-buy-cta .gd-pro-buy-now:disabled { opacity:.7; cursor:wait; }
+@media(max-width:700px) { .g-buy.gd-pro-campaign .g-buy-cta > .gd-pro-buy-now { display:flex; justify-content:center; align-items:center; } }
+@media(prefers-reduced-motion:reduce) { .gd-pro-assist { animation:none; } }

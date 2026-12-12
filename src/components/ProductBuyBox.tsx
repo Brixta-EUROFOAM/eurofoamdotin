@@ -12,6 +12,8 @@ import { groupsOf, parseCustom, type SizeRow, type Sizing } from "@/lib/sizes";
 import SizePicker from "@/components/store/SizePicker";
 import { OPTIONS_EVENT, type OptionsDetail } from "@/lib/option-photos";
 import { configuredMattressPrice, mattressPrice } from "@/lib/mattress-pricing";
+import ProPurchaseAssist, { proWhatsApp } from "@/components/store/ProPurchaseAssist";
+import "@/app/gadda-conversion.css";
 
 type Props = {
   mattress: Mattress;
@@ -30,7 +32,11 @@ export default function ProductBuyBox({
   mattress, trialNights, warranty, sizing, initialSize, initialHeight, initialConfirmed, initiallyOpenPicker, onlinePay = false,
 }: Props) {
   const router = useRouter();
-  const { addItem } = useCart();
+  const { addItem, hydrated } = useCart();
+  // GADDA_CONVERSION_V1: the existing ad URL is the purchase-first flow.
+  const campaign = mattress.slug === "gadda-pro" && initiallyOpenPicker;
+  const navigating = useRef(false);
+  const [going, setGoing] = useState(false);
   const { info, eta, pin, check, loading, askOnce } = useLocation();
   const [size, setSize] = useState(initialSize);
   const [customAdd, setCustomAdd] = useState(0);
@@ -47,7 +53,17 @@ export default function ProductBuyBox({
   const ctaRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => setPinInput(pin), [pin]);
-  useEffect(() => askOnce(), [askOnce]);
+  useEffect(() => { if (!campaign) askOnce(); }, [askOnce, campaign]);
+  useEffect(() => {
+    if (!campaign) return;
+    const timer = window.setTimeout(() => router.prefetch("/checkout"), 1500);
+    return () => window.clearTimeout(timer);
+  }, [campaign, router]);
+  useEffect(() => {
+    const restore = () => { navigating.current = false; setGoing(false); };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, []);
   // let the gallery show the photo of the picked upgrade (e.g. the latex layers)
   useEffect(() => {
     const detail: OptionsDetail = { slug: mattress.slug, picked };
@@ -83,14 +99,23 @@ export default function ProductBuyBox({
   );
 
   function add() {
+    if (!hydrated || navigating.current) return;
     if (!confirmed) return setPicker({ open: true, then: "add" });
     addItem(item);
   }
 
-  function buyNow() {
-    if (!confirmed) return setPicker({ open: true, then: "buy" });
-    addItem(item, { open: false });
+  function goCheckout(next: typeof item) {
+    if (!hydrated || navigating.current) return;
+    navigating.current = true;
+    setGoing(true);
+    addItem(next, { open: false });
     router.push("/checkout");
+  }
+
+  function buyNow() {
+    if (!hydrated || navigating.current) return;
+    if (!confirmed) return setPicker({ open: true, then: "buy" });
+    goCheckout(item);
   }
 
   async function submitPin(e: FormEvent) {
@@ -99,7 +124,7 @@ export default function ProductBuyBox({
   }
 
   return (
-    <div className="g-buy">
+    <div className={campaign ? "g-buy gd-pro-campaign" : "g-buy"}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 12 }}>
         <div>
           <span className="g-chip g-chip--orange">{mattress.kicker}</span>
@@ -109,6 +134,7 @@ export default function ProductBuyBox({
           mattress={{ slug: mattress.slug, name: mattress.name, image: mattress.image, kicker: mattress.kicker, basePrice: mattress.basePrice }}
         />
       </div>
+      {campaign && <p className="gd-pro-hook">You put in the work. Give rest its due.</p>}
       <p className="g-buy-sub">{mattress.shortDescription}</p>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
         <span className="g-chip">{mattress.firmness} feel</span>
@@ -243,14 +269,16 @@ export default function ProductBuyBox({
             +
           </button>
         </div>
-        <button type="button" className="g-btn g-btn--block" onClick={add}>
+        <button type="button" className="g-btn g-btn--block" disabled={!hydrated || going} onClick={add}>
           Add to cart, {money(unit * qty)}
         </button>
-        <button type="button" className="g-btn g-btn--orange g-btn--block" style={{ gridColumn: "1 / -1" }} onClick={buyNow}>
-          Buy now
+        <button type="button" className="g-btn g-btn--orange g-btn--block gd-pro-buy-now" style={{ gridColumn: "1 / -1" }} disabled={!hydrated || going} onClick={buyNow}>
+          {going ? "Opening checkout…" : "Buy now"}
         </button>
       </div>
 
+      {going && <Link href="/checkout" className="g-link" style={{ display: "block", marginTop: 10 }}>Checkout taking a moment? Open it again →</Link>}
+      {campaign && <ProPurchaseAssist active={!picker.open && !going} message={proWhatsApp({ size, height, variant, pin: info?.ok ? pin : "", total: money(unit * qty) })} />}
       <div className="g-buy-perks">
         <div>
           <IconMoon />
@@ -290,26 +318,27 @@ export default function ProductBuyBox({
         mattress={mattress}
         sizing={sizing}
         open={picker.open}
+        quickBuy={campaign && picker.then !== "add"}
+        busy={!hydrated || going}
+        assistancePin={info?.ok ? pin : ""}
+        quantity={qty}
         startGroup={picker.group}
         initial={{ size: size || "", height: height || "" }}
         optionsAdd={optionRows.reduce((sum, c) => sum + (c?.priceAdd || 0), 0)}
         variant={variant}
         onClose={() => setPicker({ open: false })}
-        onConfirm={(c) => {
+        onConfirm={(c, action) => {
           setSize(c.size);
           setHeight(c.height);
           setCustomAdd(parseCustom(c.size) ? c.sizeAdd : 0);
           setConfirmed(true);
-          const then = picker.then;
+          const then = action === "buy" ? "buy" : picker.then;
           setPicker({ open: false });
           const next = { ...item, id: `${mattress.slug}-${c.size}-${c.height}${variant ? `-${variant}` : ""}`, size: c.size, height: c.height,
             price: mattressPrice(mattress, c.size, c.height, variant, sizing.customFee) ??
               (mattress.basePrice + c.sizeAdd + (mattress.heights.find((h) => h.label === c.height)?.priceAdd || 0) + optionRows.reduce((sum, o) => sum + (o?.priceAdd || 0), 0)) };
           if (then === "add") addItem(next);
-          if (then === "buy") {
-            addItem(next, { open: false });
-            router.push("/checkout");
-          }
+          if (then === "buy") goCheckout(next);
         }}
       />
 
@@ -321,8 +350,8 @@ export default function ProductBuyBox({
               {mattress.name}, {size}, {height}
             </span>
           </div>
-          <button type="button" className="g-btn g-btn--orange" onClick={add} tabIndex={showSticky ? 0 : -1}>
-            Add to cart
+          <button type="button" className="g-btn g-btn--orange" onClick={campaign ? buyNow : add} disabled={!hydrated || going} tabIndex={showSticky ? 0 : -1}>
+            {going ? "Opening…" : campaign ? "Buy now" : "Add to cart"}
           </button>
         </div>
       </div>

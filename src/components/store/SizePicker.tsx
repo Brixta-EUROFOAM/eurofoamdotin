@@ -15,6 +15,7 @@ import {
   type Sizing,
 } from "@/lib/sizes";
 import MeasureGuide from "@/components/store/MeasureGuide";
+import { proWhatsApp, trackProWhatsApp } from "@/components/store/ProPurchaseAssist";
 import { mattressPrice } from "@/lib/mattress-pricing";
 
 export type SizeChoice = { size: string; height: string; sizeAdd: number };
@@ -33,6 +34,10 @@ export default function SizePicker({
   onConfirm,
   optionsAdd,
   variant,
+  quickBuy = false,
+  busy = false,
+  assistancePin = "",
+  quantity = 1,
 }: {
   mattress: Mattress;
   sizing: Sizing;
@@ -40,9 +45,13 @@ export default function SizePicker({
   initial: { size: string; height: string };
   startGroup?: string;
   onClose: () => void;
-  onConfirm: (c: SizeChoice) => void;
+  onConfirm: (c: SizeChoice, action?: "buy") => void;
   optionsAdd: number;
   variant: string;
+  quickBuy?: boolean;
+  busy?: boolean;
+  assistancePin?: string;
+  quantity?: number;
 }) {
   const rows = mattress.sizes as SizeRow[];
   const groups = useMemo(() => groupsOf(rows), [rows]);
@@ -111,13 +120,18 @@ export default function SizePicker({
     <div className="g-sp-back" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
       <div className="g-sp" role="dialog" aria-modal="true" aria-labelledby="sp-title" tabIndex={-1} ref={dialog}>
         <header className="g-sp-head">
-          <h2 id="sp-title">Choose your size</h2>
+          <h2 id="sp-title">{quickBuy ? "Make GADDA Pro yours" : "Choose your size"}</h2>
           <button type="button" className="g-sp-x" onClick={onClose} aria-label="Close">
             ×
           </button>
         </header>
 
         <div className="g-sp-body">
+          {quickBuy && <div className="gd-pro-sheet-intro">
+            <strong>You train hard. Rest well.</strong>
+            <p>Choose your exact bed size and thickness. No account needed to order.</p>
+            {variant && <small>Selected construction: {variant}. You can change it on the product page.</small>}
+          </div>}
           <div className="g-sp-product">
             {mattress.image ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -267,18 +281,21 @@ export default function SizePicker({
           </p>
         </div>
 
+        {quickBuy && <div className="gd-pro-sheet-help">
+          <a href={proWhatsApp({ size: chosen?.size, height, variant, pin: assistancePin, total: chosen ? money(priceOf(chosen.size) * quantity) : undefined })} target="_blank" rel="noopener noreferrer" onClick={trackProWhatsApp}>Not sure about sizing? Get help on WhatsApp ↗</a>
+        </div>}
         <footer className="g-sp-foot">
           <div>
-            <b>{chosen ? money(priceOf(chosen.size)) : "—"}</b>
+            <b>{chosen ? money(priceOf(chosen.size) * (quickBuy ? quantity : 1)) : "—"}</b>
             <span>{chosen ? `${chosen.size.replace(/ in$/, '"')} · ${height}` : isCustom ? "Enter your size" : "Pick a dimension"}</span>
           </div>
           <button
             type="button"
             className="g-btn g-btn--orange"
-            disabled={!chosen}
-            onClick={() => chosen && onConfirm({ size: chosen.size, height, sizeAdd: chosen.sizeAdd })}
+            disabled={!chosen || busy}
+            onClick={() => chosen && onConfirm({ size: chosen.size, height, sizeAdd: chosen.sizeAdd }, quickBuy ? "buy" : undefined)}
           >
-            Confirm size
+            {busy ? "Please wait…" : quickBuy ? "Continue to checkout" : "Confirm size"}
           </button>
         </footer>
       </div>

@@ -104,9 +104,9 @@ export default function ProductGallery({
   const render = (s: Slide, big = false) =>
     s.kind === "photo" ? (
       <div className="g-slide g-slide--photo">
-        <span className="g-slide-fill" style={{ backgroundImage: `url("${s.src}")` }} aria-hidden="true" />
+        {big && <span className="g-slide-fill" style={{ backgroundImage: `url("${s.src}")` }} aria-hidden="true" />}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={s.src} alt={`${mattress.name} mattress product photograph`} loading={big ? "eager" : "lazy"} />
+        <img src={s.src} alt={`${mattress.name} mattress product photograph`} loading={big ? "eager" : "lazy"} fetchPriority={big ? "high" : "auto"} decoding="async" />
         {badge ? (
           <Stamp className="g-slide-badge" ring="Sleep on it at home" center={String(trialNights)} sub="nights" tone="indigo" size={110} rotate={-8} />
         ) : null}
@@ -123,7 +123,7 @@ export default function ProductGallery({
         <div className="g-gallery-track" style={{ transform: `translateX(-${i * 100}%)` }}>
           {slides.map((s, k) => (
             <div className="g-gallery-cell" key={k} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}: ${label(s)}`}>
-              {render(s, k === 0)}
+              {s.kind === "photo" ? render(s, k === i) : k === i ? render(s) : null}
             </div>
           ))}
         </div>
@@ -157,7 +157,7 @@ export default function ProductGallery({
                   <MattressStack layers={mattress.layers} />
                 </div>
               ) : (
-                <div className="g-thumb-slide">{render(s)}</div>
+                <div className="g-thumb-slide" style={{ display: "grid", placeItems: "center", fontSize: ".7rem", padding: 4 }}>{label(s)}</div>
               )}
             </button>
           ))}

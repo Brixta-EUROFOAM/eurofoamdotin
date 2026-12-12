@@ -31,6 +31,20 @@ function newKey() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 }
 
+const RETRY_KEY = "gd-checkout-retry-v1";
+async function recoverSubmissionKey(details: string) {
+  try {
+    const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(details));
+    const digest = Array.from(new Uint8Array(bytes), b => b.toString(16).padStart(2, "0")).join("");
+    const prior = JSON.parse(sessionStorage.getItem(RETRY_KEY) || "null");
+    if (prior?.digest === digest && typeof prior.key === "string" && Date.now() - prior.at < 24 * 60 * 60 * 1000) return prior.key as string;
+    const key = newKey();
+    sessionStorage.setItem(RETRY_KEY, JSON.stringify({ digest, key, at: Date.now() }));
+    return key;
+  } catch { return newKey(); }
+}
+function clearSubmissionKey() { try { sessionStorage.removeItem(RETRY_KEY); } catch {} }
+
 export default function CheckoutClient({
   trialNights,
   onlinePay = false,
@@ -171,7 +185,7 @@ export default function CheckoutClient({
         items: items.map((i) => ({ slug: i.slug, size: i.size, height: i.height, variant: i.variant, quantity: i.quantity })),
       };
       const details = JSON.stringify(order);
-      if (submission.current?.details !== details) submission.current = { details, key: newKey() };
+      if (submission.current?.details !== details) submission.current = { details, key: await recoverSubmissionKey(details) };
       const res = await fetch("/api/orders", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -218,6 +232,7 @@ export default function CheckoutClient({
                 recordVerifiedPurchase(data.id, Number(data.total), marketing);
                 trackVerifiedGa4Purchase(data.id, Number(data.total), analytics);
               }
+              clearSubmissionKey();
               clearCart();
               setDone({ id: data.id, total: data.total, whatsapp: data.whatsapp || null });
               window.scrollTo({ top: 0 });
@@ -234,6 +249,7 @@ export default function CheckoutClient({
         checkout.open();
         return;
       }
+      clearSubmissionKey();
       clearCart();
       setDone({ id: data.id, total: data.total, whatsapp: data.whatsapp || null });
       window.scrollTo({ top: 0 });
