@@ -6,7 +6,9 @@
     "dev": "next dev --webpack --hostname 127.0.0.1 --port 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "edge:prepare": "python3 edge/prepare.py",
+    "edge:deploy": "npm run edge:prepare && npx --yes wrangler deploy --config edge/wrangler.generated.json"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
