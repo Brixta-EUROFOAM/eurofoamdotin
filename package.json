@@ -8,7 +8,10 @@
     "start": "next start",
     "lint": "eslint",
     "edge:prepare": "python3 edge/prepare.py",
-    "edge:deploy": "npm run edge:prepare && npx --yes wrangler deploy --config edge/wrangler.generated.json"
+    "edge:deploy": "npm run edge:prepare && npx --yes wrangler deploy --config edge/wrangler.generated.json",
+    "edge:dev": "opennextjs-cloudflare build && wrangler dev --ip 127.0.0.1 --port 8791 --config wrangler.jsonc",
+    "deploy:edge": "python3 deploy-edge.py",
+    "undeploy:edge": "wrangler delete --name gadda-main-storefront --config wrangler.jsonc"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.0",
@@ -18,7 +21,7 @@
     "@remotion/player": "4.0.545",
     "@remotion/three": "4.0.545",
     "@tabler/core": "^1.8.1",
-    "next": "16.3.1",
+    "next": "16.4.5",
     "pg": "^8.13.1",
     "razorpay": "^2.9.8",
     "react": "19.2.8",
@@ -27,6 +30,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@opennextjs/cloudflare": "1.21.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/pg": "^8.11.10",
@@ -34,8 +38,9 @@
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "eslint": "^9",
-    "eslint-config-next": "16.3.1",
+    "eslint-config-next": "16.4.5",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "wrangler": "4.173.1"
   }
 }

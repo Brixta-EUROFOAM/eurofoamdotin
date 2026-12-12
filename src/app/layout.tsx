@@ -8,6 +8,7 @@ import "./craft.css";
 import "./app.css";
 import "./intent-purchase-path.css";
 import CartProvider from "@/components/CartProvider";
+import NavigationAccelerator from "@/components/store/NavigationAccelerator";
 import TelemetryTracker from "@/components/TelemetryTracker";
 import ConsentProvider from "@/components/store/ConsentProvider";
 import AcquisitionTracker from "@/components/store/AcquisitionTracker";
@@ -93,6 +94,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <LocationProvider initialPin={isValidPin(savedPin) ? savedPin : ""}>
             <CartProvider>
               <TelemetryTracker />
+              <NavigationAccelerator />
               {children}
               <IntentPurchasePath />
               <CartDrawer />

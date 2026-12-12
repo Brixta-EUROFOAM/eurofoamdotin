@@ -1,3 +1,4 @@
+import { readEdgeCatalogue } from "@/lib/edge-catalog";
 import { promises as fs } from "fs";
 import path from "path";
 import { cache } from "react";
@@ -118,6 +119,50 @@ export const getStoreData = cache(async (): Promise<StoreData> => {
 });
 
 async function readStoreData(): Promise<StoreData> {
+
+  const edgeCatalogue = await readEdgeCatalogue();
+  if (edgeCatalogue !== undefined) {
+    if (!valid(edgeCatalogue)) {
+      throw new Error("Invalid live Edge catalogue");
+    }
+    return edgeCatalogue;
+  }
+
+  // Read the authoritative catalogue from the existing backend.
+  const origin = process.env.GADDA_CATALOG_ORIGIN;
+
+  if (origin) {
+    const url = new URL("/api/storefront-catalog", origin);
+
+    if (url.protocol !== "https:") {
+      throw new Error("Catalogue origin must use HTTPS");
+    }
+
+    const response = await fetch(url, {
+      cache: "no-store",
+      redirect: "error",
+      signal: AbortSignal.timeout(5000),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Catalogue origin returned ${response.status}`);
+    }
+
+    const data: unknown = await response.json();
+
+    if (!valid(data)) {
+      throw new Error("Invalid origin catalogue");
+    }
+
+    return data;
+  }
+
+  // Local Edge compatibility test only.
+  // Production must use the live origin catalogue.
+  if (process.env.GADDA_EDGE_LOCAL_TEST === "true") {
+    return structuredClone(defaultStoreData);
+  }
+
   if (hasDb()) {
     try {
       const pool = await db();
@@ -139,6 +184,10 @@ async function readStoreData(): Promise<StoreData> {
 }
 
 export async function saveStoreData(data: StoreData) {
+  if (process.env.GADDA_EDGE_LOCAL_TEST === "true") {
+    throw new Error("Edge test catalogue is read-only");
+  }
+
   if (hasDb()) {
     const pool = await db();
     await pool.query(

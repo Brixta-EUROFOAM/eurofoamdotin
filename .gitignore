@@ -1,50 +1,72 @@
-# dependencies
+# Dependencies
 /node_modules
 /.pnp
 .pnp.*
 
-# testing
+# Testing
 /coverage
 
-# next.js
+# Next.js
 /.next/
 /out/
 
-# production
+# OpenNext and Cloudflare generated builds
+/.open-next/
+/.wrangler/
+/.dev.vars
+/.dev.vars.*
+!/.dev.vars.example
+
+# Temporary Edge diagnostics
+/.gadda-hyperdrive-probe*
+/.gadda-remote-test*
+
+# Production
 /build
 
-# local env files
+# Local environment and credentials
 .env*
 !.env.example
-
-# misc
-.DS_Store
 *.pem
+*.key
+*.p12
+*.pfx
+.pgpass
 
-# debug
+# Miscellaneous
+.DS_Store
+
+# Debug logs
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# vercel
+# Vercel
 .vercel
 
-# typescript
+# TypeScript
 *.tsbuildinfo
 next-env.d.ts
-.env.local
 
-# runtime data — never commit (passwords, visitor logs, orders, leads)
+# Python
+__pycache__/
+*.py[cod]
+
+# Runtime data — never commit
 /data/*
 !/data/store.json
 !/data/media/
 
+# CGI and Blender
 /cgi/
 *.blend
 *.blend1
 *.blend2
 *.blend@
+
+# Agent files and temporary backups
 /.agents/skills/
 /.gadda-*-backup/
-.DS_Store
+/gadda-env-backup-*/
+/gadda-build-env-*/
