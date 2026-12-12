@@ -1,4 +1,55 @@
 import { Pool, type PoolClient } from "pg";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
+
+type EdgeDatabaseEnv = {
+  GADDA_EDGE_RUNTIME?: string;
+  GADDA_EDGE_FORCE_OFFLINE?: string;
+  GADDA_EDGE_SKIP_PRIMARY?: string;
+  HYPERDRIVE?: { connectionString: string };
+  HYPERDRIVE_BACKUP?: { connectionString: string };
+};
+
+export function edgeDatabaseEnv(): EdgeDatabaseEnv | undefined {
+  try {
+    return getCloudflareContext().env as unknown as EdgeDatabaseEnv;
+  } catch {
+    return undefined;
+  }
+}
+
+export function isEdgeRuntime(): boolean {
+  return (
+    edgeDatabaseEnv()?.GADDA_EDGE_RUNTIME === "true" ||
+    process.env.GADDA_EDGE_RUNTIME === "true"
+  );
+}
+
+export function edgePool(
+  target: "HYPERDRIVE" | "HYPERDRIVE_BACKUP" = "HYPERDRIVE"
+): Pool {
+  const binding = edgeDatabaseEnv()?.[target];
+
+  if (!binding?.connectionString) {
+    throw new Error("Required Hyperdrive binding unavailable");
+  }
+
+  // Never reuse a global PostgreSQL socket across Worker requests.
+  // Hyperdrive manages the underlying connection pool.
+  const p = new Pool({
+    connectionString: binding.connectionString,
+    max: 2,
+    connectionTimeoutMillis: 3000,
+    idleTimeoutMillis: 1000,
+    query_timeout: 5000
+  });
+
+  p.on("error", () => {
+    console.warn("[EDGE DB] Idle connection error");
+  });
+
+  return p;
+}
+
 
 /*
   Direct connection to your self-hosted Supabase Postgres — the same setup
@@ -199,6 +250,7 @@ function databaseUrl() {
 }
 
 export function hasDb() {
+  if (isEdgeRuntime()) return true;
   return Boolean(databaseUrl());
 }
 
@@ -220,6 +272,11 @@ function pool(): Pool {
 
 /* Ready-to-use pool; creates the schema + tables the first time. */
 export async function db(): Promise<Pool> {
+  if (isEdgeRuntime()) {
+    // Edge uses the existing database without running migrations.
+    return edgePool();
+  }
+
   const p = pool();
   if (
     process.env.NODE_ENV === "development" &&

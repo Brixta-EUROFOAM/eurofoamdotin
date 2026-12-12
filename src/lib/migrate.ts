@@ -1,6 +1,6 @@
 import { promises as fs } from "fs";
 import path from "path";
-import { db, hasDb, SCHEMA } from "@/lib/db";
+import { db, hasDb, SCHEMA, isEdgeRuntime } from "@/lib/db";
 import { dataDir, mediaDir } from "@/lib/store";
 import { normalizeAdminFile, writeAdminRows } from "@/lib/admin-auth";
 import { readCustomerFile } from "@/lib/customerAuth";
@@ -29,6 +29,8 @@ async function readJson(file: string): Promise<unknown> {
 }
 
 export async function migrate() {
+  if (isEdgeRuntime()) return;
+
   if (!hasDb()) {
     console.log("[db] DATABASE_URL not set — using files in data/");
     return;

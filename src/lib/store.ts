@@ -118,6 +118,19 @@ export const getStoreData = cache(async (): Promise<StoreData> => {
   return upgrade(await readStoreData());
 });
 
+export async function getAuthoritativeStoreData(): Promise<StoreData> {
+  const edge = await readEdgeCatalogue(true);
+
+  if (edge !== undefined) {
+    if (!valid(edge)) {
+      throw new Error("Invalid authoritative catalogue");
+    }
+    return upgrade(edge);
+  }
+
+  return getStoreData();
+}
+
 async function readStoreData(): Promise<StoreData> {
 
   const edgeCatalogue = await readEdgeCatalogue();

@@ -10,7 +10,7 @@ assert cfg["name"] == "gadda-main-storefront"
 assert not cfg.get("routes")
 assert not cfg.get("route")
 assert not cfg.get("env")
-assert cfg["workers_dev"] is False
+assert cfg["main"] == "edge-main-entry.mjs"
 assert cfg["preview_urls"] is False
 assert Path(".open-next/worker.js").exists(), "Build missing"
 assert not list(Path(".").glob(".dev.vars*"))

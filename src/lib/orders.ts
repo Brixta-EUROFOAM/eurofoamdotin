@@ -5,7 +5,7 @@ import { notifyAdmin } from "@/lib/admin-notify";
 import { notifyOrderEmail, shipmentsForOrders } from "@/lib/order-delivery";
 import { staffUrl } from "@/lib/public-url";
 import { normalizeAcquisition, type Acquisition } from "@/lib/acquisition";
-import { dataDir, getStoreData } from "@/lib/store";
+import { dataDir, getAuthoritativeStoreData } from "@/lib/store";
 import { checkPin } from "@/lib/delivery";
 import type { Mattress, SiteSettings } from "@/lib/catalog";
 import { SIZE_GROUPS, customCheck, customLabel, customPrice, getSizing, parseCustom } from "@/lib/sizes";
@@ -134,7 +134,7 @@ export class OrderError extends Error {}
 
 /* Re-price cart lines from the live catalogue. Unknown/stale lines are dropped. */
 export async function priceLines(input: unknown): Promise<OrderLine[]> {
-  const { products, site } = await getStoreData();
+  const { products, site } = await getAuthoritativeStoreData();
   const raw = Array.isArray(input) ? (input as InLine[]).slice(0, 20) : [];
   const lines: OrderLine[] = [];
   for (const item of raw) {
