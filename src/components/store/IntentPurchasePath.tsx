@@ -104,8 +104,8 @@ export default function IntentPurchasePath() {
       <h2>{choice.title}</h2>
       <p>{choice.description}</p>
       <div className="g-intent-path-actions">
-        <Link onClick={() => clicked("primary")} href={choice.primaryHref} className="g-intent-path-primary">{choice.primary}</Link>
-        <Link onClick={() => clicked("secondary")} href={choice.secondaryHref} className="g-intent-path-secondary">{choice.secondary}</Link>
+        <Link prefetch={false} onClick={() => clicked("primary")} href={choice.primaryHref} className="g-intent-path-primary">{choice.primary}</Link>
+        <Link prefetch={false} onClick={() => clicked("secondary")} href={choice.secondaryHref} className="g-intent-path-secondary">{choice.secondary}</Link>
       </div>
       <small>Only eligible Assam and Meghalaya PIN codes. No obligation to buy.</small>
     </aside>

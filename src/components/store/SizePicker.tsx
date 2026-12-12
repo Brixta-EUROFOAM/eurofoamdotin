@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { productThumbnail } from "@/lib/product-image-variants";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { money, type Mattress } from "@/lib/catalog";
 import {
@@ -135,7 +136,13 @@ export default function SizePicker({
           <div className="g-sp-product">
             {mattress.image ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={mattress.image} alt="" />
+              <img
+                src={productThumbnail(mattress.image)}
+                alt=""
+                width={64}
+                height={64}
+                decoding="async"
+              />
             ) : null}
             <div>
               <b>{mattress.name}</b>
@@ -160,13 +167,12 @@ export default function SizePicker({
               </button>
             </div>
           </div>
-          <div className="g-sp-groups" role="tablist">
+          <div className="g-sp-groups" role="group" aria-label="Size group">
             {groups.map((g) => (
               <button
                 key={g.id}
                 type="button"
-                role="tab"
-                aria-selected={group === g.id}
+                aria-pressed={group === g.id}
                 onClick={() => {
                   setGroup(g.id);
                   if (!g.rows.some((r) => r.label === size)) setSize(pickCommon(g.id, g.rows).label);
@@ -177,7 +183,7 @@ export default function SizePicker({
               </button>
             ))}
             {sizing.customEnabled ? (
-              <button type="button" role="tab" aria-selected={isCustom} onClick={() => setGroup("Custom")} className="g-sp-custom">
+              <button type="button" aria-pressed={isCustom} onClick={() => setGroup("Custom")} className="g-sp-custom">
                 <em>Order any size</em>
                 Custom
               </button>

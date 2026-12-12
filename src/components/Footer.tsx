@@ -43,14 +43,14 @@ export default async function Footer() {
 
       <div className="g-wrap g-footer-top">
         <div className="g-footer-brand">
-          <Link href="/" className="g-logo" aria-label="GADDA home">
+          <Link prefetch={false} href="/" className="g-logo" aria-label="GADDA home">
             <span className="g-logo-latin">GADDA</span>
             <span className="g-logo-deva" aria-hidden="true">
               गद्दा
             </span>
           </Link>
           <p>{site.tagline || "Gadda hi hai yaar."} Three honest mattresses, made in India, sold direct.</p>
-          <p>Shopping for mattresses in Guwahati, Assam? <Link href="/mattresses/guwahati">Compare GADDA sizes and specifications</Link>. Delivery eligibility depends on your PIN code.</p>
+          <p>Shopping for mattresses in Guwahati, Assam? <Link prefetch={false} href="/mattresses/guwahati">Compare GADDA sizes and specifications</Link>. Delivery eligibility depends on your PIN code.</p>
           <NewsletterForm />
         </div>
 
@@ -59,20 +59,20 @@ export default async function Footer() {
           <ul>
             {products.map((p) => (
               <li key={p.slug}>
-                <Link href={`/mattresses/${p.slug}`}>{p.name}</Link>
+                <Link prefetch={false} href={`/mattresses/${p.slug}`}>{p.name}</Link>
               </li>
             ))}
             <li>
-              <Link href="/mattresses/guwahati">Mattresses in Guwahati</Link>
+              <Link prefetch={false} href="/mattresses/guwahati">Mattresses in Guwahati</Link>
             </li>
             <li>
-              <Link href="/compare">Compare mattresses</Link>
+              <Link prefetch={false} href="/compare">Compare mattresses</Link>
             </li>
             <li>
-              <Link href="/sleep-quiz">Find my match</Link>
+              <Link prefetch={false} href="/sleep-quiz">Find my match</Link>
             </li>
             <li>
-              <Link href="/wishlist">Saved mattresses</Link>
+              <Link prefetch={false} href="/wishlist">Saved mattresses</Link>
             </li>
           </ul>
         </div>
@@ -81,28 +81,28 @@ export default async function Footer() {
           <h2>Help</h2>
           <ul>
             <li>
-              <Link href="/mattress-check">Send a mattress link</Link>
+              <Link prefetch={false} href="/mattress-check">Send a mattress link</Link>
             </li>
             <li>
-              <Link href="/contact">Contact us</Link>
+              <Link prefetch={false} href="/contact">Contact us</Link>
             </li>
             <li>
-              <Link href="/track-order">Track your order</Link>
+              <Link prefetch={false} href="/track-order">Track your order</Link>
             </li>
             <li>
-              <Link href="/policies/shipping">Delivery</Link>
+              <Link prefetch={false} href="/policies/shipping">Delivery</Link>
             </li>
             <li>
-              <Link href="/policies/trial">100-night trial &amp; returns</Link>
+              <Link prefetch={false} href="/policies/trial">100-night trial &amp; returns</Link>
             </li>
             <li>
-              <Link href="/policies/cancellation">Cancellations &amp; refunds</Link>
+              <Link prefetch={false} href="/policies/cancellation">Cancellations &amp; refunds</Link>
             </li>
             <li>
-              <Link href="/policies/warranty">Warranty</Link>
+              <Link prefetch={false} href="/policies/warranty">Warranty</Link>
             </li>
             <li>
-              <Link href="/contact#faq">FAQs</Link>
+              <Link prefetch={false} href="/contact#faq">FAQs</Link>
             </li>
           </ul>
         </div>
@@ -129,10 +129,10 @@ export default async function Footer() {
             ) : null}
             <li>{BUSINESS.supportHours}</li>
             <li>
-              <Link href="/why-gadda">Why GADDA</Link>
+              <Link prefetch={false} href="/why-gadda">Why GADDA</Link>
             </li>
             <li>
-              <Link href="/reviews">Reviews</Link>
+              <Link prefetch={false} href="/reviews">Reviews</Link>
             </li>
           </ul>
           <div className="g-footer-pay" aria-label="Ways to pay">
@@ -153,13 +153,13 @@ export default async function Footer() {
           <p>All prices are in Indian rupees and include GST. Made in {BUSINESS.countryOfOrigin}.</p>
         </div>
         <nav aria-label="Legal">
-          <Link href="/policies/terms">Terms of sale</Link>
-          <Link href="/policies/privacy">Privacy</Link>
-          <Link href="/policies/cookies">Cookies</Link>
+          <Link prefetch={false} href="/policies/terms">Terms of sale</Link>
+          <Link prefetch={false} href="/policies/privacy">Privacy</Link>
+          <Link prefetch={false} href="/policies/cookies">Cookies</Link>
           <CookieSettingsLink className="g-btn-reset" />
-          <Link href="/policies/grievance">Grievance officer</Link>
-          <Link href="/business-information">Business information</Link>
-          <Link href="/sitemap.xml">Sitemap</Link>
+          <Link prefetch={false} href="/policies/grievance">Grievance officer</Link>
+          <Link prefetch={false} href="/business-information">Business information</Link>
+          <Link prefetch={false} href="/sitemap.xml">Sitemap</Link>
         </nav>
       </div>
     </footer>

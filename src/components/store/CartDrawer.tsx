@@ -65,10 +65,10 @@ export default function CartDrawer() {
               <NeedleArt width={180} />
               <h3 className="g-h3">Nothing in here yet</h3>
               <p>Three mattresses, one honest price each. Pick one and it&apos;ll wait here for you.</p>
-              <Link href="/mattresses" className="g-btn" onClick={closeDrawer}>
+              <Link prefetch={false} href="/mattresses" className="g-btn" onClick={closeDrawer}>
                 Shop mattresses
               </Link>
-              <Link href="/sleep-quiz" className="g-link" onClick={closeDrawer}>
+              <Link prefetch={false} href="/sleep-quiz" className="g-link" onClick={closeDrawer}>
                 Not sure? Take the 60-second quiz
               </Link>
             </div>
@@ -94,7 +94,7 @@ export default function CartDrawer() {
                   <img src={item.image || "/layers/gadda/comfort.webp"} alt="" />
                   <div>
                     <div className="g-line-top">
-                      <Link href={`/mattresses/${item.slug}`} onClick={closeDrawer}>
+                      <Link prefetch={false} href={`/mattresses/${item.slug}`} onClick={closeDrawer}>
                         {item.name}
                       </Link>
                       <b>{money(item.price * item.quantity)}</b>
@@ -153,12 +153,12 @@ export default function CartDrawer() {
                 <span>{money(shown)}</span>
               </div>
             </div>
-            <Link href="/checkout" className="g-btn g-btn--orange g-btn--block" onClick={closeDrawer}>
+            <Link prefetch={false} href="/checkout" className="g-btn g-btn--orange g-btn--block" onClick={closeDrawer}>
               Checkout
             </Link>
             <p className="g-note">
               Pay on delivery or pay online. {BUSINESS.trialNights} nights to decide.{' '}
-              <Link href="/policies/trial" className="g-link" onClick={closeDrawer}>Trial and return terms</Link>
+              <Link prefetch={false} href="/policies/trial" className="g-link" onClick={closeDrawer}>Trial and return terms</Link>
             </p>
           </div>
         ) : null}

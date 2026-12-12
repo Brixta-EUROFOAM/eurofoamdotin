@@ -100,10 +100,10 @@ export default async function ProductPage({ params, searchParams }: Props) {
           <nav aria-label="Breadcrumb" style={{ paddingTop: 20 }}>
             <ol className="g-crumbs">
               <li>
-                <Link href="/">Home</Link>
+                <Link prefetch={false} href="/">Home</Link>
               </li>
               <li>
-                <Link href="/mattresses">Mattresses</Link>
+                <Link prefetch={false} href="/mattresses">Mattresses</Link>
               </li>
               <li aria-current="page">{mattress.name}</li>
             </ol>
@@ -174,7 +174,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                   Prices include GST and delivery. Measure the inside of your bed frame and find the row that matches.
                 </p>
               </div>
-              <Link href="/size-guide" className="g-btn g-btn--ghost">
+              <Link prefetch={false} href="/size-guide" className="g-btn g-btn--ghost">
                 How to measure
               </Link>
             </div>
@@ -229,7 +229,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
               </h2>
               <p className="g-lede">
                 Everything the label on the mattress says, here before you buy. Questions?{" "}
-                <Link href="/contact" className="g-link">
+                <Link prefetch={false} href="/contact" className="g-link">
                   Ask us
                 </Link>
                 .
@@ -258,13 +258,13 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 [
                   "Trial",
                   <>
-                    {BUSINESS.trialNights} nights. <Link href="/policies/trial">Terms</Link>
+                    {BUSINESS.trialNights} nights. <Link prefetch={false} href="/policies/trial">Terms</Link>
                   </>,
                 ],
                 [
                   "Warranty",
                   <>
-                    {warranty}. <Link href="/policies/warranty">What&apos;s covered</Link>
+                    {warranty}. <Link prefetch={false} href="/policies/warranty">What&apos;s covered</Link>
                   </>,
                 ],
                 ["Consumer care", [phone?.label, email, BUSINESS.supportHours].filter(Boolean).join(", ")],
@@ -286,7 +286,7 @@ export default async function ProductPage({ params, searchParams }: Props) {
                 <h2 className="g-h2" id="others-title">
                   The other two
                 </h2>
-                <Link href="/compare" className="g-btn g-btn--ghost">
+                <Link prefetch={false} href="/compare" className="g-btn g-btn--ghost">
                   Compare all three
                 </Link>
               </div>

@@ -127,8 +127,8 @@ export default function HeaderClient({ messages, announcementHref, phone, produc
               )}
             </button>
             <nav aria-label="Help">
-              <Link href="/track-order">Track order</Link>
-              <Link href="/contact">Help &amp; contact</Link>
+              <Link prefetch={false} href="/track-order">Track order</Link>
+              <Link prefetch={false} href="/contact">Help &amp; contact</Link>
               {phone ? <a href={phone.href}>{phone.label}</a> : null}
             </nav>
           </div>
@@ -155,7 +155,7 @@ export default function HeaderClient({ messages, announcementHref, phone, produc
             <IconMenu />
           </button>
 
-          <Link href="/" className="g-logo" aria-label="GADDA home">
+          <Link prefetch={false} href="/" className="g-logo" aria-label="GADDA home">
             <span className="g-logo-latin">GADDA</span>
             <span className="g-logo-deva" aria-hidden="true">
               गद्दा
@@ -173,16 +173,16 @@ export default function HeaderClient({ messages, announcementHref, phone, produc
                 Mattresses <IconChevron width={16} height={16} />
               </button>
             </div>
-            <Link href="/compare" aria-current={pathname === "/compare" ? "page" : undefined}>
+            <Link prefetch={false} href="/compare" aria-current={pathname === "/compare" ? "page" : undefined}>
               Compare
             </Link>
-            <Link href="/sleep-quiz" aria-current={pathname === "/sleep-quiz" ? "page" : undefined}>
+            <Link prefetch={false} href="/sleep-quiz" aria-current={pathname === "/sleep-quiz" ? "page" : undefined}>
               Find my match
             </Link>
-            <Link href="/why-gadda" aria-current={pathname === "/why-gadda" ? "page" : undefined}>
+            <Link prefetch={false} href="/why-gadda" aria-current={pathname === "/why-gadda" ? "page" : undefined}>
               Why GADDA
             </Link>
-            <Link href="/reviews" aria-current={pathname === "/reviews" ? "page" : undefined}>
+            <Link prefetch={false} href="/reviews" aria-current={pathname === "/reviews" ? "page" : undefined}>
               Reviews
             </Link>
           </nav>
@@ -200,10 +200,10 @@ export default function HeaderClient({ messages, announcementHref, phone, produc
             >
               <IconSearch />
             </button>
-            <Link href="/wishlist" className="g-icon-btn g-hide-md" aria-label="Saved mattresses">
+            <Link prefetch={false} href="/wishlist" className="g-icon-btn g-hide-md" aria-label="Saved mattresses">
               <IconHeart />
             </Link>
-            <Link href="/account" className="g-icon-btn" aria-label="Account">
+            <Link prefetch={false} href="/account" className="g-icon-btn" aria-label="Account">
               <IconUser />
             </Link>
             <button type="button" className="g-icon-btn" aria-label={`Cart, ${count} items`} onClick={openDrawer}>
@@ -231,7 +231,7 @@ export default function HeaderClient({ messages, announcementHref, phone, produc
           <div className="g-drawer-backdrop" onClick={() => setDrawer(false)} />
           <aside className="g-drawer g-drawer--left" role="dialog" aria-modal="true" aria-label="Menu">
             <div className="g-drawer-head">
-              <Link href="/" className="g-logo" onClick={() => setDrawer(false)}>
+              <Link prefetch={false} href="/" className="g-logo" onClick={() => setDrawer(false)}>
                 <span className="g-logo-latin">GADDA</span>
                 <span className="g-logo-deva" aria-hidden="true">
                   गद्दा
@@ -244,26 +244,26 @@ export default function HeaderClient({ messages, announcementHref, phone, produc
             <div className="g-drawer-body">
               <nav className="g-mnav" aria-label="Mobile">
                 {products.map((p) => (
-                  <Link key={p.slug} href={`/mattresses/${p.slug}`}>
+                  <Link prefetch={false} key={p.slug} href={`/mattresses/${p.slug}`}>
                     {p.name}
                     <span style={{ fontFamily: "var(--font-body)", fontSize: ".9rem", fontWeight: 500, color: "var(--g-ink-3)" }}>
                       from {money(p.basePrice)}
                     </span>
                   </Link>
                 ))}
-                <Link href="/compare">Compare</Link>
-                <Link href="/sleep-quiz">Find my match</Link>
-                <Link href="/why-gadda">Why GADDA</Link>
-                <Link href="/reviews">Reviews</Link>
+                <Link prefetch={false} href="/compare">Compare</Link>
+                <Link prefetch={false} href="/sleep-quiz">Find my match</Link>
+                <Link prefetch={false} href="/why-gadda">Why GADDA</Link>
+                <Link prefetch={false} href="/reviews">Reviews</Link>
               </nav>
               <div className="g-mnav-small">
-                <Link href="/wishlist">Saved mattresses</Link>
-                <Link href="/account">Account &amp; orders</Link>
-                <Link href="/track-order">Track order</Link>
-                <Link href="/contact">Help &amp; contact</Link>
-                <Link href="/policies/trial">100-night trial</Link>
-                <Link href="/policies/shipping">Delivery</Link>
-                <Link href="/policies/warranty">Warranty</Link>
+                <Link prefetch={false} href="/wishlist">Saved mattresses</Link>
+                <Link prefetch={false} href="/account">Account &amp; orders</Link>
+                <Link prefetch={false} href="/track-order">Track order</Link>
+                <Link prefetch={false} href="/contact">Help &amp; contact</Link>
+                <Link prefetch={false} href="/policies/trial">100-night trial</Link>
+                <Link prefetch={false} href="/policies/shipping">Delivery</Link>
+                <Link prefetch={false} href="/policies/warranty">Warranty</Link>
               </div>
             </div>
             {phone ? (
@@ -309,7 +309,7 @@ function Announcement({ messages, href }: { messages: string[]; href: string }) 
         </button>
       ) : null}
       <div className="g-announce-inner" aria-live="polite">
-        <Link key={i} href={href} className="g-announce-msg">
+        <Link prefetch={false} key={i} href={href} className="g-announce-msg">
           {messages[i]}
         </Link>
       </div>
@@ -385,7 +385,7 @@ function SearchPanel({ products, onClose }: { products: NavProduct[]; onClose: (
         {results.length ? (
           <div className="g-search-results" id="search-results" role="listbox">
             {results.map((p, i) => (
-              <Link
+              <Link prefetch={false}
                 key={p.slug}
                 href={`/mattresses/${p.slug}`}
                 role="option"
@@ -407,7 +407,7 @@ function SearchPanel({ products, onClose }: { products: NavProduct[]; onClose: (
           </div>
         ) : (
           <p className="g-search-hint">
-            Nothing matches “{q}”. We only make three mattresses — <Link href="/compare" className="g-link" onClick={onClose}>see them side by side</Link>.
+            Nothing matches “{q}”. We only make three mattresses — <Link prefetch={false} href="/compare" className="g-link" onClick={onClose}>see them side by side</Link>.
           </p>
         )}
       </div>
@@ -419,19 +419,19 @@ function MobileDock({ pathname, count, onCart }: { pathname: string; count: numb
   const at = (p: string, exact = false) => (exact ? pathname === p : pathname.startsWith(p)) ? "page" : undefined;
   return (
     <nav className="g-dock" aria-label="App">
-      <Link href="/" aria-current={at("/", true)}>
+      <Link prefetch={false} href="/" aria-current={at("/", true)}>
         <IconHome />
         <span>Home</span>
       </Link>
-      <Link href="/mattresses" aria-current={at("/mattresses") || at("/compare")}>
+      <Link prefetch={false} href="/mattresses" aria-current={at("/mattresses") || at("/compare")}>
         <IconGrid />
         <span>Shop</span>
       </Link>
-      <Link href="/sleep-quiz" aria-current={at("/sleep-quiz")}>
+      <Link prefetch={false} href="/sleep-quiz" aria-current={at("/sleep-quiz")}>
         <IconQuiz />
         <span>Quiz</span>
       </Link>
-      <Link href="/account" aria-current={at("/account") || at("/wishlist") || at("/track-order")}>
+      <Link prefetch={false} href="/account" aria-current={at("/account") || at("/wishlist") || at("/track-order")}>
         <IconUser />
         <span>You</span>
       </Link>

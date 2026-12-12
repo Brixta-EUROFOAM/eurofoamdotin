@@ -6,6 +6,7 @@ import MattressStack from "@/components/store/MattressStack";
 import Stamp from "@/components/store/Stamp";
 import { AUTO_SLIDES, AutoSlideView, type AutoSlide } from "@/components/store/GallerySlides";
 import type { Mattress } from "@/lib/catalog";
+import { productThumbnail, productImageProps, productImageRatio } from "@/lib/product-image-variants";
 import { OPTIONS_EVENT, optionPhoto, type OptionsDetail } from "@/lib/option-photos";
 
 type Slide = { kind: "photo"; src: string } | { kind: AutoSlide };
@@ -59,9 +60,16 @@ export default function ProductGallery({
 
   const [i, setI] = useState(0);
   // frame takes the shape of the main photo (square photos → square frame, tall → 4:5)
-  const [ratio, setRatio] = useState<string | null>(null);
+  const [ratio, setRatio] = useState<string | null>(
+    () => productImageRatio(photos[0])
+  );
   useEffect(() => {
     if (!photos[0]) return;
+    const knownRatio = productImageRatio(photos[0]);
+    if (knownRatio) {
+      setRatio(knownRatio);
+      return;
+    }
     const im = new Image();
     im.onload = () => {
       const r = im.naturalWidth / im.naturalHeight;
@@ -101,12 +109,18 @@ export default function ProductGallery({
     },
   };
 
-  const render = (s: Slide, big = false) =>
+  const render = (s: Slide, fullSize = false) =>
     s.kind === "photo" ? (
       <div className="g-slide g-slide--photo">
-        {big && <span className="g-slide-fill" style={{ backgroundImage: `url("${s.src}")` }} aria-hidden="true" />}
+        <span className="g-slide-fill" style={{ backgroundImage: `url("${productThumbnail(s.src)}")` }} aria-hidden="true" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={s.src} alt={`${mattress.name} mattress product photograph`} loading={big ? "eager" : "lazy"} fetchPriority={big ? "high" : "auto"} decoding="async" />
+        <img
+          {...(fullSize ? { src: s.src } : productImageProps(s.src))}
+          alt={`${mattress.name} mattress product photograph`}
+          loading="eager"
+          fetchPriority="high"
+          decoding="async"
+        />
         {badge ? (
           <Stamp className="g-slide-badge" ring="Sleep on it at home" center={String(trialNights)} sub="nights" tone="indigo" size={110} rotate={-8} />
         ) : null}
@@ -123,7 +137,7 @@ export default function ProductGallery({
         <div className="g-gallery-track" style={{ transform: `translateX(-${i * 100}%)` }}>
           {slides.map((s, k) => (
             <div className="g-gallery-cell" key={k} aria-hidden={k !== i} role="group" aria-roledescription="slide" aria-label={`${k + 1} of ${n}: ${label(s)}`}>
-              {s.kind === "photo" ? render(s, k === i) : k === i ? render(s) : null}
+              {k === i ? render(s) : null}
             </div>
           ))}
         </div>
@@ -146,12 +160,19 @@ export default function ProductGallery({
       </div>
 
       {n > 1 ? (
-        <div className="g-gallery-thumbs" role="tablist" aria-label="Product images">
+        <div className="g-gallery-thumbs" role="group" aria-label="Product images">
           {slides.map((s, k) => (
-            <button key={k} type="button" role="tab" aria-selected={k === i} aria-current={k === i} onClick={() => setI(k)} title={label(s)}>
+            <button key={k} type="button" aria-pressed={k === i} aria-current={k === i} aria-label={`${k + 1}: ${label(s)}`} onClick={() => setI(k)} title={label(s)}>
               {s.kind === "photo" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={s.src} alt="" loading="lazy" />
+                <img
+                  src={productThumbnail(s.src)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  width={80}
+                  height={100}
+                />
               ) : s.kind === "inside" ? (
                 <div style={{ padding: "14px 8px" }}>
                   <MattressStack layers={mattress.layers} />
