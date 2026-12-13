@@ -7,7 +7,8 @@ import {
 } from "@/lib/db";
 
 async function readCatalogue(
-  backup: boolean = false
+  backup: boolean = false,
+  authoritative = false
 ): Promise<unknown> {
   const pool = backup
     ? edgePool("HYPERDRIVE_BACKUP")
@@ -19,6 +20,11 @@ async function readCatalogue(
     );
 
     if (!result.rows.length) {
+      if (authoritative) throw new Error("No authoritative database catalogue");
+      console.info(
+        "[EDGE DB] Database query succeeded; catalogue empty:",
+        backup ? "BACKUP" : "PRIMARY"
+      );
       return structuredClone(defaultStoreData);
     }
 
@@ -55,7 +61,7 @@ export async function readEdgeCatalogue(
   // Financial operations require the primary database.
   // Never silently substitute fallback prices for an order.
   if (authoritative) {
-    return readCatalogue(false);
+    return readCatalogue(false, true);
   }
 
   if (env?.GADDA_EDGE_FORCE_OFFLINE === "true") {

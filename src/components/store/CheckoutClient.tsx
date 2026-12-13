@@ -16,7 +16,7 @@ import { trackVerifiedGa4Purchase } from "@/lib/ga4-client";
 import TurnstileWidget from "@/components/store/TurnstileWidget";
 import EmailCodeAccess from "@/components/store/EmailCodeAccess";
 
-type Done = { id: string; total: number; whatsapp: string | null; payError?: string };
+type Done = { id: string; total: number; whatsapp: string | null; payError?: string; pending?: boolean };
 type Pay = "online" | "pay_on_delivery";
 type Step = "contact" | "address" | "payment";
 
@@ -50,12 +50,16 @@ export default function CheckoutClient({
   onlinePay = false,
   testMode = false,
   emailOtpAvailable,
+  continuityPreview = false,
+  continuityLive = false,
 }: {
   trialNights: number;
   /* Razorpay keys are set (src/lib/razorpay.ts) */
   onlinePay?: boolean;
   testMode?: boolean;
   emailOtpAvailable: boolean;
+  continuityPreview?: boolean;
+  continuityLive?: boolean;
 }) {
   const { marketing, analytics } = useConsent();
   const { items, subtotal, clearCart, hydrated } = useCart();
@@ -175,7 +179,7 @@ export default function CheckoutClient({
         phone: phoneDigits,
         email: form.email,
         address: [form.address, form.landmark && `Landmark: ${form.landmark}`].filter(Boolean).join(", "),
-        city: [form.city, form.state].filter(Boolean).join(", "),
+        city: continuityPreview && !continuityLive ? form.city : [form.city, form.state].filter(Boolean).join(", "),
         pincode: form.pincode,
         notes: form.notes,
         website: form.website,
@@ -198,6 +202,12 @@ export default function CheckoutClient({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) throw new Error(data.error || "We couldn't place the order. Please try again or call us.");
+      if (data.pending === true && continuityPreview) {
+        if (typeof data.id !== "string" || data.test !== !continuityLive) throw new Error("Unable to verify the saved request. Please retry.");
+        clearSubmissionKey(); clearCart();
+        setDone({ id: data.id, total: 0, whatsapp: null, pending: true });
+        window.scrollTo({ top: 0 }); return;
+      }
       trackEvent("order_created", { value: data.total, itemCount: items.length, label: payment });
       setTurnstileToken(""); setTurnstileRun(x => x + 1); // Tokens are single-use.
       if (payment === "online") {
@@ -260,6 +270,10 @@ export default function CheckoutClient({
     } finally {
       setSending(false);
     }
+  }
+
+  if (done?.pending) {
+    return <div className="g-receipt" role="status"><h1>{continuityLive ? "Order request received" : "Test request saved"}</h1><p>Reference: <b>{done.id}</b></p><p>{continuityLive ? "We will contact you to confirm the final price, availability and delivery. No payment has been taken." : "Saved in Cloudflare. This is not an order confirmation. No payment was taken."}</p><Link href="/mattresses">Continue browsing</Link></div>;
   }
 
   if (done) {
@@ -330,6 +344,8 @@ export default function CheckoutClient({
         <h1 className="g-h2" style={{ marginBottom: 18 }}>
           Checkout
         </h1>
+        {continuityLive && <p role="status" className="g-note">Pay on delivery request. Prices and delivery dates are estimates until our team confirms them. No payment is taken now.</p>}
+        {continuityPreview && !continuityLive && <p role="status" className="g-note">TEST ONLY. Use name GADDA HA TEST, phone 9999999999, address TEST ADDRESS ONLY, city Guwahati, PIN 781001. Leave email, state, landmark, notes and newsletter blank. No real order or payment. Prices are estimates.</p>}
         <ol className="g-checkout-steps">
           {STEPS.map((s, i) => (
             <li key={s.id} aria-current={s.id === step ? "step" : undefined} data-done={i < idx}>
@@ -380,10 +396,10 @@ export default function CheckoutClient({
               setVerifiedEmail(customer.email);
               setForm((f) => ({ ...f, email: customer.email, name: f.name || customer.name }));
             }} /> : null}
-            <label className="g-check">
+            {!continuityPreview && <label className="g-check">
               <input type="checkbox" checked={newsletterOptIn} onChange={(e) => setNewsletterOptIn(e.target.checked)} />
               <span>Email me GADDA buying tips, launches and offers. I'll confirm my subscription by email, and can unsubscribe anytime. Not required for checkout.</span>
-            </label>
+            </label>}
             {newsletterOptIn && !form.email ? <small>Please enter an email to receive the newsletter confirmation.</small> : null}
             <div className="g-hp" aria-hidden="true">
               <input tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
@@ -511,7 +527,9 @@ export default function CheckoutClient({
               {leaving
                 ? "Opening Razorpay…"
                 : sending
-                  ? "Placing your order…"
+                  ? (continuityPreview ? "Submitting…" : "Placing your order…")
+                  : continuityPreview
+                    ? (continuityLive ? "Submit order request" : "Save test order request")
                   : payment === "online"
                     ? `Place order and pay ${money(shown)}`
                     : `Place order, ${money(shown)}`}
@@ -549,7 +567,7 @@ export default function CheckoutClient({
           </div>
           <div className="g-totals-grand">
             <span>
-              Total <small>(incl. GST)</small>
+              {continuityPreview ? "Estimated total" : "Total"} <small>(incl. GST)</small>
             </span>
             <span>{money(shown)}</span>
           </div>

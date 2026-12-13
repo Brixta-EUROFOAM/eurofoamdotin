@@ -16,7 +16,10 @@
   },
   "vars": {
     "GADDA_EDGE_RUNTIME": "true",
-    "GADDA_APP_ROLE": "storefront"
+    "GADDA_APP_ROLE": "storefront",
+    "GADDA_INTAKE_MODE": "preview",
+    "GADDA_LIVE_INTAKE": "disabled",
+    "GADDA_PREVIEW_REAL_SECURITY": "true"
   },
   "account_id": "da30184003d3524052a9b36365e6cffc",
   "hyperdrive": [
@@ -24,6 +27,33 @@
       "binding": "HYPERDRIVE",
       "id": "ef39ec1b1ddb48ae98d9103506401e91",
       "remote": true
+    },
+    {
+      "binding": "HYPERDRIVE_BACKUP",
+      "id": "5172dfd3cf104bfba088acdfdbca2438",
+      "remote": true
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "ORDER_INBOX",
+      "database_name": "gadda-order-inbox-preview",
+      "database_id": "ba8fc13c-95a7-49fc-95da-5d43aa018fba"
+    },
+    {
+      "binding": "LIVE_ORDER_INBOX",
+      "database_name": "gadda-order-inbox-live",
+      "database_id": "45e44455-2f85-49bb-8cdf-1a4a13956045"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "INTAKE_LIMIT",
+      "namespace_id": "817263951",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
     }
   ]
 }

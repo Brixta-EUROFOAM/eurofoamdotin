@@ -1,4 +1,7 @@
+import { securityCheck } from "./edge-security-check.mjs";
 import nextWorker from "./.open-next/worker.js";
+import { intake } from "./edge-order-intake.mjs";
+import { realIntake } from "./edge-real-intake.mjs";
 
 export * from "./.open-next/worker.js";
 
@@ -8,13 +11,17 @@ const browsingPages = new Set([
   "/sleep-quiz",
   "/compare",
   "/size-guide",
-  "/cart"
+  "/cart",
+  "/checkout"
 ]);
 
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === "/__edge-security-check") return securityCheck(request, env);
+    const liveHost = ["gadda.store", "www.gadda.store"].includes(url.hostname);
+    if (path === "/api/orders" || path === "/api/turnstile/config") return (liveHost || env.GADDA_PREVIEW_REAL_SECURITY === "true") ? realIntake(request, env) : intake(request, env);
     const safe = ["GET", "HEAD"].includes(request.method);
 
     const browse =
@@ -35,10 +42,11 @@ export default {
     if (safe && asset) {
       response = await env.ASSETS.fetch(request);
     } else if (
-      (safe && (browse || path === "/_next/image")) || quote
+      (safe && (browse || path === "/_next/image" || path === "/api/pincode" || /^\/policies\/[a-z-]+\/?$/.test(path))) || quote
     ) {
       const testEnv = {
         ...env,
+        GADDA_EDGE_LIVE_HOST: liveHost && env.GADDA_LIVE_INTAKE === "enabled" ? "true" : "false",
         GADDA_EDGE_FORCE_OFFLINE:
           safe && url.searchParams.get("__edge_offline") === "1"
             ? "true" : "false",
