@@ -1,3 +1,5 @@
+import { Client as HealthPgClient } from "pg";
+import { refreshHealth, statusResponse } from "./edge-continuity-health.mjs";
 import { securityCheck } from "./edge-security-check.mjs";
 import nextWorker from "./.open-next/worker.js";
 import { intake } from "./edge-order-intake.mjs";
@@ -16,9 +18,13 @@ const browsingPages = new Set([
 ]);
 
 export default {
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(refreshHealth(env, connectionString => new HealthPgClient({connectionString, connectionTimeoutMillis:3000, query_timeout:3000})).catch(() => console.warn("[GADDA] Health snapshot unavailable")));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
+    if (path === "/__edge-payment-health" && request.method === "GET" && url.hostname === "gadda-main-storefront.zahr-abas166.workers.dev") return statusResponse(env);
     if (path === "/__edge-security-check") return securityCheck(request, env);
     const liveHost = ["gadda.store", "www.gadda.store"].includes(url.hostname);
     if (path === "/api/orders" || path === "/api/turnstile/config") return (liveHost || env.GADDA_PREVIEW_REAL_SECURITY === "true") ? realIntake(request, env) : intake(request, env);

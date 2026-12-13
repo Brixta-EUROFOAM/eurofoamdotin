@@ -55,5 +55,11 @@
         "period": 60
       }
     }
-  ]
+  ],
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+  "keep_vars": true
 }

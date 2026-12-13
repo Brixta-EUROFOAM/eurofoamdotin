@@ -1,0 +1,163 @@
+{
+  "name": "gadda-store-edge",
+  "main": "./worker-continuity-complete.mjs",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "gadda.store/products/_optimized/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/edge-preview/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/checkout*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/mattresses*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/cart*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/compare*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/sleep-quiz*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/size-guide*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/policies/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/api/pincode*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/api/quote*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/_next/static/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/_next/image*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/products/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/fonts/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/layers/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/home/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/3d/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/icons/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/favicon.ico",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/euro2.png",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/eurofoam-logo.png",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/eurofoam-logo-v2.png",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/__gadda-cloud-staff*",
+      "zone_name": "gadda.store"
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "run_worker_first": [
+      "/",
+      "/edge-preview/gadda-pro",
+      "/edge-preview/gadda-pro/*",
+      "/checkout",
+      "/checkout/*",
+      "/__gadda-cloud-staff",
+      "/__gadda-cloud-staff/*"
+    ],
+    "not_found_handling": "none",
+    "html_handling": "auto-trailing-slash",
+    "binding": "CONVERSION_ASSETS"
+  },
+  "account_id": "da30184003d3524052a9b36365e6cffc",
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "CONVERSION_DB",
+      "database_name": "gadda-order-inbox-live",
+      "database_id": "45e44455-2f85-49bb-8cdf-1a4a13956045"
+    },
+    {
+      "binding": "COD_HEALTH",
+      "database_name": "gadda-order-inbox-preview",
+      "database_id": "ba8fc13c-95a7-49fc-95da-5d43aa018fba"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "CONVERSION_LIMIT",
+      "namespace_id": "817263952",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "CONVERSION_FROM": "admin@eurofoam.in",
+    "CONVERSION_SITE_KEY": "0x4AAAAAAGtA42xhxNxTZtlh"
+  },
+  "services": [
+    {
+      "binding": "MAIN_STOREFRONT",
+      "service": "gadda-main-storefront"
+    }
+  ],
+  "triggers": {
+    "crons": [
+      "15 * * * *"
+    ]
+  }
+}

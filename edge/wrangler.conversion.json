@@ -1,0 +1,55 @@
+{
+  "name": "gadda-store-edge",
+  "main": "./worker-conversion.mjs",
+  "compatibility_date": "2026-12-12",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    {
+      "pattern": "gadda.store/products/_optimized/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/edge-preview/*",
+      "zone_name": "gadda.store"
+    },
+    {
+      "pattern": "gadda.store/",
+      "zone_name": "gadda.store"
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "run_worker_first": [
+      "/",
+      "/edge-preview/gadda-pro",
+      "/edge-preview/gadda-pro/*"
+    ],
+    "not_found_handling": "none",
+    "html_handling": "auto-trailing-slash",
+    "binding": "CONVERSION_ASSETS"
+  },
+  "account_id": "da30184003d3524052a9b36365e6cffc",
+  "keep_vars": true,
+  "d1_databases": [
+    {
+      "binding": "CONVERSION_DB",
+      "database_name": "gadda-order-inbox-live",
+      "database_id": "45e44455-2f85-49bb-8cdf-1a4a13956045"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "CONVERSION_LIMIT",
+      "namespace_id": "817263952",
+      "simple": {
+        "limit": 5,
+        "period": 60
+      }
+    }
+  ],
+  "vars": {
+    "CONVERSION_FROM": "admin@eurofoam.in",
+    "CONVERSION_SITE_KEY": "0x4AAAAAAGtA42xhxNxTZtlh"
+  }
+}
