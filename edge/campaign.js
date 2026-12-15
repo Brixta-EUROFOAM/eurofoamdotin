@@ -54,6 +54,50 @@
         engagementSent=false;
         recordedDepth.clear();
         track('page_view',pageLabel());}}
+
+  // GADDA_META_PIXEL_V1
+  let metaInitialized = false;
+
+  function syncMetaPixel() {
+    if (!consent().marketing) {
+      if (metaInitialized && window.fbq) {
+        window.fbq('consent', 'revoke');
+      }
+      return;
+    }
+
+    if (metaInitialized) {
+      window.fbq('consent', 'grant');
+      return;
+    }
+
+    !function(f,b,e,v,n,t,s) {
+      if(f.fbq)return;
+      n=f.fbq=function(){
+        n.callMethod?
+        n.callMethod.apply(n,arguments):
+        n.queue.push(arguments)
+      };
+      if(!f._fbq)f._fbq=n;
+      n.push=n;
+      n.loaded=!0;
+      n.version='2.0';
+      n.queue=[];
+      t=b.createElement(e);
+      t.async=!0;
+      t.src=v;
+      s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s);
+    }(window,document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+
+    window.fbq('consent','grant');
+    window.fbq('init','1792537242876517');
+    window.fbq('trackSingle','1792537242876517','PageView');
+
+    metaInitialized = true;
+  }
+
   const initial=consent(); $('analytics').checked=initial.analytics===true; $('marketing').checked=initial.marketing===true;
   if (optOut()) { $('analytics').disabled=true; $('marketing').disabled=true; $('privacy-status').textContent='Your browser privacy signal keeps optional tracking off.'; }
   function saveConsent(allow) {
@@ -63,7 +107,7 @@
     if (!state.analytics) {viewed=false;try{localStorage.removeItem('eurofoam-visitor-v1');localStorage.removeItem('eurofoam-session-v1');}catch{}}
     if (!state.marketing) {try{sessionStorage.removeItem('gadda-acquisition-session');}catch{}}
     void fetch('/api/consent',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...state,source:optOut()?'gpc':'banner'}),keepalive:true}).catch(()=>{});
-    updateLinks();pageView();$('privacy-status').textContent='Choices saved.';
+    updateLinks();pageView();syncMetaPixel();$('privacy-status').textContent='Choices saved.';
   }
   $('save').addEventListener('click',()=>saveConsent(true));$('reject').addEventListener('click',()=>saveConsent(false));
   document.querySelectorAll('a.buy').forEach(a=>a.addEventListener('click',()=>{updateLinks();track('campaign_click','edge_buy');}));
@@ -325,5 +369,5 @@
     });
   }
 
-  button.disabled=false;updateLinks();pageView();
+  button.disabled=false;updateLinks();pageView();syncMetaPixel();
 })();

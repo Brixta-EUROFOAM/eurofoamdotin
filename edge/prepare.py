@@ -105,7 +105,7 @@ with tempfile.TemporaryDirectory(dir=edge) as temp:
   ! Cache-Control
   Cache-Control: public, max-age=60
   X-Robots-Tag: noindex, nofollow
-  Content-Security-Policy: default-src 'none'; img-src 'self' data: https://challenges.cloudflare.com; style-src 'unsafe-inline'; script-src 'sha256-{script_hash}' https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'
+  Content-Security-Policy: default-src 'none'; img-src 'self' data: https://challenges.cloudflare.com https://www.facebook.com https://connect.facebook.net; style-src 'unsafe-inline'; script-src 'sha256-{script_hash}' https://challenges.cloudflare.com https://connect.facebook.net; connect-src 'self' https://challenges.cloudflare.com https://www.facebook.com https://connect.facebook.net; frame-src https://challenges.cloudflare.com; base-uri 'none'; frame-ancestors 'none'; form-action 'none'; object-src 'none'
 """
     if args.next_static:
         headers += '/_next/static/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n'

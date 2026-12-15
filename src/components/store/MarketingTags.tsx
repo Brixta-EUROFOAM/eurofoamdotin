@@ -17,7 +17,7 @@ import { useConsent } from "@/components/store/ConsentProvider";
 */
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || "GTM-P2KKR8HJ";
 const ENABLE_GTM = process.env.NEXT_PUBLIC_ENABLE_GTM === "true";
-const META_PIXEL_ID = process.env.NEXT_PUBLIC_META_PIXEL_ID;
+const META_PIXEL_ID = "1792537242876517";
 const safeId = (v?: string) => (v && /^[A-Za-z0-9-]{4,30}$/.test(v) ? v : "");
 
 export default function MarketingTags({ nonce }: { nonce?: string }) {
