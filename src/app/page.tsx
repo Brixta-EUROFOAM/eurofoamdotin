@@ -74,7 +74,7 @@ export default function EurofoamPage() {
             <h3 className="text-xl font-bold text-amber-500 mb-4 border-b border-border pb-3">Contact Details</h3>
             <div className="space-y-3">
               <p><strong className="text-muted-foreground">Director:</strong><br /> Soni Jhunjhunwala</p>
-              <p><strong className="text-muted-foreground">Phone:</strong><br /> <a href="tel:07099017853" className="hover:text-amber-500 transition-colors">07099017853</a></p>
+              {/* <p><strong className="text-muted-foreground">Phone:</strong><br /> <a href="tel:07099017853" className="hover:text-amber-500 transition-colors">07099017853</a></p> */}
               <div className="flex flex-col">
                 <strong className="text-muted-foreground mb-1">Email:</strong>
                 <a href="mailto:eurofoammail890@gmail.com" className="hover:text-amber-500 transition-colors">eurofoammail890@gmail.com</a>
