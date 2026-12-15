@@ -12,7 +12,9 @@
     "edge:dev": "npm run build:edge && wrangler dev --remote --ip 127.0.0.1 --port 8791 --config wrangler.jsonc",
     "deploy:edge": "npm run build:edge && python3 deploy-edge.py",
     "undeploy:edge": "wrangler delete --name gadda-main-storefront --config wrangler.jsonc",
-    "build:edge": "python3 build-edge.py"
+    "build:edge": "python3 build-edge.py",
+    "deploy:cloudflare": "wrangler deploy --config edge/wrangler.continuity-complete.json",
+    "undeploy:cloudflare": "wrangler delete --name gadda-store-edge --config edge/wrangler.continuity-complete.json"
   },
   "dependencies": {
     "@fontsource-variable/bricolage-grotesque": "5.3.0",

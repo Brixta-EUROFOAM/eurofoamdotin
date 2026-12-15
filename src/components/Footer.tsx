@@ -50,7 +50,7 @@ export default async function Footer() {
             </span>
           </Link>
           <p>{site.tagline || "Gadda hi hai yaar."} Three honest mattresses, made in India, sold direct.</p>
-          <p>Shopping for mattresses in Guwahati, Assam? <Link prefetch={false} href="/mattresses/guwahati">Compare GADDA sizes and specifications</Link>. Delivery eligibility depends on your PIN code.</p>
+          <p>Shopping for a mattress? <Link prefetch={false} href="/mattresses/prices">Compare GADDA sizes and specifications</Link>. Delivery eligibility depends on your PIN code.</p>
           <NewsletterForm />
         </div>
 
@@ -63,7 +63,7 @@ export default async function Footer() {
               </li>
             ))}
             <li>
-              <Link prefetch={false} href="/mattresses/guwahati">Mattresses in Guwahati</Link>
+              <Link prefetch={false} href="/mattresses/prices">Mattress prices</Link>
             </li>
             <li>
               <Link prefetch={false} href="/compare">Compare mattresses</Link>

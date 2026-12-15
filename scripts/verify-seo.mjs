@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Run after `npm run dev`: node scripts/verify-seo.mjs http://localhost:3000 */
 const origin = (process.argv[2] || 'http://localhost:3000').replace(/\/$/, '');
-const pages = ['/', '/mattresses', '/mattresses/guwahati', '/mattresses/gadda-regular', '/mattresses/gadda-pro', '/mattresses/gadda-ultimate'];
+const pages = ['/', '/mattresses', '/mattresses/prices', '/mattresses/gadda-regular', '/mattresses/gadda-pro', '/mattresses/gadda-ultimate'];
 let errors = 0;
 const check = (ok, label) => { console.log(`${ok ? 'PASS' : 'FAIL'}: ${label}`); if (!ok) errors++; };
 const xmlPaths = ['/robots.txt', '/sitemap.xml', '/llms.txt', '/llms-full.txt'];
@@ -10,7 +10,7 @@ for (const path of xmlPaths) {
   const body = await res.text();
   check(res.ok && body.length > 100, `${path} available (${res.status})`);
   if (path === '/robots.txt') check(body.includes('OAI-SearchBot') && body.includes('sitemap.xml') && body.includes('PerplexityBot'), 'crawler rules and sitemap');
-  if (path === '/sitemap.xml') check(body.includes('/mattresses/guwahati') && body.includes('/mattresses/gadda-ultimate'), 'Guwahati and product URLs in sitemap');
+  if (path === '/sitemap.xml') check(body.includes('/mattresses/prices') && body.includes('/mattresses/gadda-ultimate'), 'Price and product URLs in sitemap');
   if (path.startsWith('/llms')) check(body.includes('GADDA') && !body.includes('RAZORPAY_KEY_SECRET'), 'public brand facts only');
 }
 for (const path of pages) {

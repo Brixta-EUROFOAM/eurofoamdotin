@@ -10,6 +10,8 @@ import JsonLd from "@/components/store/JsonLd";
 import ProductVisual from "@/components/store/ProductVisual";
 import { getStoreData } from "@/lib/store";
 import { money } from "@/lib/catalog";
+import { standardMattressOffer } from "@/lib/mattress-pricing";
+import { dimLabel, getSizing } from "@/lib/sizes";
 import { breadcrumbLd } from "@/lib/seo";
 import { alternativeBySlug, ALTERNATIVES } from "@/lib/sleepmatch-alternatives";
 
@@ -29,7 +31,17 @@ export default async function AlternativePage({ params }: Params) {
   const { brand } = await params;
   const data = alternativeBySlug(brand);
   if (!data) notFound();
-  const { products } = await getStoreData();
+  const { products, site } = await getStoreData();
+  const { customFee } = getSizing(site);
+  const comparison = products.map(product => ({
+    product,
+    offer: standardMattressOffer(
+      product,
+      dimLabel("Queen", 72, 60),
+      "8 inch",
+      customFee
+    ),
+  }));
   const nonce = (await headers()).get("x-nonce") || undefined;
   const primary = products.find((p) => p.slug === data.recommendedSlug);
   return <>
@@ -43,9 +55,59 @@ export default async function AlternativePage({ params }: Params) {
     <main id="main" className="sm5-alt-page sm-page">
       <div className="g-wrap sm5-alt-wrap">
         <nav aria-label="Breadcrumb" className="sm5-alt-crumb"><Link href="/">GADDA</Link> / <Link href="/alternatives">Mattress alternatives</Link> / {data.brand}</nav>
-        <p className="sm5-alt-eyebrow">INDEPENDENT MATTRESS BUYING GUIDE</p>
+        <p className="sm5-alt-eyebrow">GADDA MATTRESS BUYING GUIDE</p>
         <h1>{data.title}</h1>
         <p className="sm5-alt-summary">{data.intro}</p>
+        <section className="g-section"
+          aria-labelledby="equivalent-prices">
+          <h2 id="equivalent-prices">
+            Comparing {data.brand} mattress prices?
+          </h2>
+          <p>
+            Compare the same dimensions and thickness before
+            choosing a mattress. These are current GADDA prices
+            for 72 × 60 × 8-inch standard queen mattresses.
+            Competitor prices and proprietary materials must be
+            checked directly with the original seller.
+          </p>
+          <div className="g-chart">
+            <table>
+              <caption>
+                GADDA 72 × 60 × 8-inch mattress comparison
+              </caption>
+              <thead>
+                <tr>
+                  <th scope="col">Model</th>
+                  <th scope="col">Firmness</th>
+                  <th scope="col">Price including GST</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparison.map(({ product, offer }) => (
+                  <tr key={product.slug}>
+                    <th scope="row">{product.name}</th>
+                    <td>{product.firmness}</td>
+                    <td>
+                      {offer ? (
+                        <Link href={offer.href}>
+                          {money(offer.price)} – View mattress
+                        </Link>
+                      ) : "Unavailable"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p>
+            Prices use the default construction. Check your PIN
+            code for delivery eligibility before ordering.
+          </p>
+          <Link href="/mattresses/prices"
+            className="g-btn g-btn--ghost">
+            Compare more mattress sizes
+          </Link>
+        </section>
         <div className="sm5-alt-two">
           <div>
             <section aria-labelledby="decision-title"><h2 id="decision-title">What to check before choosing an alternative</h2>

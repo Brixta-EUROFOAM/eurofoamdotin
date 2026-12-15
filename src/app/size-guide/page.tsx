@@ -112,7 +112,7 @@ export default async function SizeGuidePage() {
               </tbody>
             </table></div>
             <p>Measure head to foot inside the frame. Measure the width at the head and the foot, then use the smaller width. On a storage bed, also check the depth inside the lip and the clearance needed to open the lid.</p>
-            <p><Link href="/mattresses/guwahati#equal-size-prices">See 8-inch prices for both sizes</Link> or <Link href="/mattress-check">send us a listing to check against your measurements</Link>.</p>
+            <p><Link href="/mattresses/prices#equal-size-prices">See 8-inch prices for both sizes</Link> or <Link href="/mattress-check">send us a listing to check against your measurements</Link>.</p>
           </div>
         </section>
 

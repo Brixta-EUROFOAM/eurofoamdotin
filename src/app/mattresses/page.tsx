@@ -66,7 +66,7 @@ export default async function MattressesPage({ searchParams }: { searchParams: P
               </Link>
               .
             </p>
-            <p><Link href="/size-guide#queen-size">Check queen dimensions</Link> · <Link href="/mattresses/guwahati#equal-size-prices">Compare same-size prices in Guwahati</Link></p>
+            <p><Link href="/size-guide#queen-size">Check queen dimensions</Link> · <Link href="/mattresses/prices#equal-size-prices">Compare same-size mattress prices</Link></p>
           </div>
         </header>
         <section className="g-section g-section--tight">

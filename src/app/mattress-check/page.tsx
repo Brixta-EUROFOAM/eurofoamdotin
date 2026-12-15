@@ -57,7 +57,7 @@ export default async function MattressCheckPage() {
                 <li><strong>What happens if you return it.</strong> We check the trial window, return conditions, pickup fees and any size or seller exclusions in the published policy.</li>
               </ol>
               <p>We sell mattresses. We apply the same checks to <Link href="/compare">GADDA Regular, Pro and Ultimate</Link>. If another mattress suits you better, we’ll say so.</p>
-              <p>Shopping in Assam or Meghalaya? See <Link href="/mattresses/guwahati">local prices and how to check delivery</Link>.</p>
+              <p>Shopping in Assam or Meghalaya? See <Link href="/mattresses/prices">mattress prices and delivery eligibility</Link>.</p>
               <p><Link href="/guides/wakefit-classic-mattress-listing-check">See a real listing check for the Wakefit Classic 8-inch queen</Link>.</p>
               <p><strong>Buy a mattress. Not bullshit.</strong></p>
             </div>

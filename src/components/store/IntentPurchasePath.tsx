@@ -53,7 +53,7 @@ function offer(path: string): BuyerPath | null {
     primary: "See recommended match", primaryHref: "/sleep-quiz#sleepmatch",
     secondary: "Compare models", secondaryHref: "/compare",
   };
-  if (path === "/mattresses/guwahati") return {
+  if (path === "/mattresses/prices") return {
     intent: "guwahati", title: "Ready to check the final mattress price?",
     description: "Select size and thickness. Delivery depends on your Assam or Meghalaya PIN code.",
     primary: "Shop mattresses", primaryHref: "/mattresses",

@@ -14,7 +14,7 @@ import { getStoreData } from "@/lib/store";
 
 const path = "/guides/wakefit-classic-mattress-listing-check";
 const title = "Wakefit Classic Mattress: An 8-Inch Queen Listing Check";
-const description = "What Wakefit lists for its 72 × 60 × 8-inch Classic mattress, what the return terms say, and how to compare the same size with GADDA Pro in Guwahati.";
+const description = "What Wakefit lists for its 72 × 60 × 8-inch Classic mattress, what the return terms say, and how to compare the same size with GADDA Pro.";
 const published = "2026-12-07";
 const checked = "2026-12-08";
 const pin = "781001";
@@ -60,7 +60,7 @@ export default async function WakefitListingCheckPage() {
                 <li><Link href="/mattress-check">Mattress check</Link></li>
                 <li aria-current="page">Wakefit Classic listing check</li>
               </ol></nav>
-              <h1 className="g-h1">Wakefit Classic vs GADDA Pro in Guwahati</h1>
+              <h1 className="g-h1">Wakefit Classic vs GADDA Pro</h1>
               <p className="g-lede">Same size and thickness: 72 × 60 × 8 inches. Delivery PIN: {pin}.</p>
               <p>By GADDA · Sources checked <time dateTime={checked}>8 December 2026</time></p>
             </div>
@@ -91,7 +91,7 @@ export default async function WakefitListingCheckPage() {
           <section className="g-section g-section--tight" aria-labelledby="verdict">
             <div className="g-wrap g-prose" style={{ maxWidth: 920 }}>
               <h2 id="verdict">What we’d do before paying</h2>
-              <p>Ask Wakefit for the exact delivered total and the thickness and density of each layer. Measure the inside of your bed first. A 75 × 60-inch queen is three inches longer. <Link href="/size-guide#queen-size">Compare queen dimensions</Link> or <Link href="/mattresses/guwahati#equal-size-prices">see more same-size prices in Guwahati</Link>.</p>
+              <p>Ask Wakefit for the exact delivered total and the thickness and density of each layer. Measure the inside of your bed first. A 75 × 60-inch queen is three inches longer. <Link href="/size-guide#queen-size">Compare queen dimensions</Link> or <Link href="/mattresses/prices#equal-size-prices">see more same-size mattress prices</Link>.</p>
               <Link className="g-btn g-btn--orange" href="/mattress-check">Send your link or screenshot</Link>
             </div>
           </section>

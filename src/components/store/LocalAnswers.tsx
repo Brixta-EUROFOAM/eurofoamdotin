@@ -5,38 +5,76 @@ import { BUSINESS } from "@/lib/business";
 import JsonLd from "@/components/store/JsonLd";
 import { faqLd } from "@/lib/seo";
 
-/* Direct answers appear in initial HTML. JSON-LD uses identical Q&A text. */
-export default function LocalAnswers({ product, nonce }: { product?: Mattress; nonce?: string }) {
-  const details = product?.layers.map((l) => l.density ? `${l.name} (${l.density})` : l.name) || [];
+export default function LocalAnswers({
+  product, nonce
+}: {
+  product?: Mattress;
+  nonce?: string;
+}) {
+  const layers = product?.layers.map(l =>
+    [l.name, l.material, l.thickness, l.density]
+      .filter(Boolean).join(", ")
+  ) ?? [];
+
   const questions = product ? [
     {
-      q: `Can I order the ${product.name} mattress in Guwahati?`,
-      a: `GADDA offers the ${product.name} mattress online to customers looking for mattresses in Guwahati, Assam. Available dimensions and delivery estimates depend on the selected size and PIN code. The final price includes GST and the displayed delivery allowance. Enter your six-digit PIN code on the product page to check serviceability before ordering.`,
+      q: `What is the ${product.name} mattress?`,
+      a: `${product.name} is a GADDA mattress with ${product.layers.length} listed layers. Its published firmness is ${product.firmness.toLowerCase()}, with thickness options of ${product.heights.map(h => h.label).join(" and ")}.`
     },
     {
-      q: `What materials are inside the ${product.name}?`,
-      a: `Its published layer construction is ${details.join(", ")}. The catalogue lists the firmness as ${product.firmness.toLowerCase()} and the advertised thickness options as ${product.heights.map((h) => h.label).join(" and ")}. A material or edge-support feature not explicitly listed in the product specifications should not be assumed. Compare the published construction before buying.`,
+      q: `What is the price of ${product.name}?`,
+      a: `${product.name} starts at ${money(product.basePrice)} for the smallest listed standard configuration. The final GST-inclusive price depends on dimensions, thickness and optional upgrades. Check delivery eligibility using your PIN code.`
     },
     {
-      q: "What is the starting price and trial policy?",
-      a: `The current starting price is ${money(product.basePrice)}, including GST and the advertised logistics allowance, for the smallest listed configuration. Larger sizes, thickness upgrades and optional materials change the price. GADDA publishes a ${BUSINESS.trialNights}-night trial, subject to its full trial terms. Final availability and delivery estimates must be checked by PIN code.`,
+      q: `What materials are inside ${product.name}?`,
+      a: `The published construction is ${layers.join("; ")}. Check the selected configuration for any optional changes to the layer stack.`
     },
+    {
+      q: `How does ${product.name} compare with other mattresses?`,
+      a: `Compare mattresses using identical length, width and thickness, delivered price, published foam densities, firmness, warranty and return terms. Undisclosed specifications should not be assumed equivalent.`
+    },
+    {
+      q: `Does ${product.name} have a mattress trial?`,
+      a: `GADDA publishes a ${BUSINESS.trialNights}-night trial, subject to the published eligibility and return conditions. Read the trial policy before ordering.`
+    }
   ] : [
     {
-      q: "Where can I compare mattresses in Guwahati, Assam?",
-      a: "GADDA sells Regular, Pro and Ultimate mattresses online, with published layer descriptions, available dimensions and GST-inclusive prices. Buyers in Guwahati can compare specifications and check their six-digit PIN code for delivery eligibility. The website does not claim a walk-in Guwahati showroom. Start with the Guwahati mattress guide or the full product comparison before choosing.",
+      q: "What mattresses does GADDA sell?",
+      a: "GADDA sells Regular, Pro and Ultimate mattresses online. Compare their published foam construction, firmness, dimensions and prices before choosing."
     },
     {
-      q: "Which mattress is suitable for my bed size?",
-      a: "Measure the inside length and width of your bed frame in inches. GADDA lists Single, Double, Queen and King dimensions along with selectable thicknesses. Custom measurements are also supported when the option is enabled. Compare the actual dimensions, layers and final checkout price rather than choosing solely by the category name. The size guide explains this process.",
+      q: "How much does a GADDA mattress cost?",
+      a: "The price depends on the mattress model, exact bed dimensions, thickness and selected upgrades. The mattress price comparison and product configurators display catalogue-driven prices."
     },
+    {
+      q: "Which mattress size should I buy?",
+      a: "Measure the inside length and width of your bed frame. Compare the actual dimensions rather than relying only on Single, Double, Queen or King size labels."
+    }
   ];
+
   return (
-    <section className="g-section" aria-label="Guwahati mattress buying answers">
+    <section className="g-section"
+      aria-label="Mattress buying questions">
       <JsonLd nonce={nonce} data={faqLd(questions)} />
-      <div className="g-wrap g-prose" style={{ maxWidth: 920 }}>
-        {questions.map(({ q, a }) => <div key={q}><h2>{q}</h2><p>{a}</p></div>)}
-        <p><Link href="/mattresses/guwahati">Guwahati mattress guide</Link> · <Link href="/size-guide">Size guide</Link> · <Link href="/compare">Compare mattresses</Link> · <Link href="/policies/trial">Trial terms</Link></p>
+      <div className="g-wrap g-prose"
+        style={{ maxWidth: 920 }}>
+        {questions.map(({ q, a }) => (
+          <div key={q}>
+            <h2>{q}</h2>
+            <p>{a}</p>
+          </div>
+        ))}
+        <p>
+          <Link href="/mattresses/prices">Mattress prices</Link>
+          {" · "}
+          <Link href="/size-guide">Size guide</Link>
+          {" · "}
+          <Link href="/compare">Compare GADDA mattresses</Link>
+          {" · "}
+          <Link href="/alternatives">Compare other brands</Link>
+          {" · "}
+          <Link href="/policies/trial">Trial terms</Link>
+        </p>
       </div>
     </section>
   );

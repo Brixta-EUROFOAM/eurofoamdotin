@@ -33,8 +33,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await getProduct(slug);
   if (!p) return { title: "Mattress not found" };
   return {
-    title: `${p.name} Mattress in Guwahati`,
-    description: `Shop ${p.name} in Guwahati from ${money(p.basePrice)}. Compare real foam layers, firmness, available sizes and ${BUSINESS.trialNights}-night trial terms.`,
+    title: `${p.name} Mattress – Price, Layers & Sizes`,
+    description: `Buy ${p.name} from ${money(p.basePrice)}. Compare real foam layers, firmness, available sizes and ${BUSINESS.trialNights}-night trial terms.`,
     alternates: { canonical: `/mattresses/${p.slug}` },
     openGraph: { type: "website", title: `${p.name} Mattress | GADDA`, description: p.shortDescription, url: `/mattresses/${p.slug}`, images: [{ url: p.image, alt: `${p.name} mattress` }] },
     twitter: { card: "summary_large_image", images: [p.image] },
