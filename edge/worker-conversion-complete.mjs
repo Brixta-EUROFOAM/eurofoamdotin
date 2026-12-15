@@ -38,13 +38,16 @@ async function signup(req,env,ctx){
  const v=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.CONVERSION_TURNSTILE_SECRET,response:b.token}),signal:AbortSignal.timeout(7000)});
  const check=v.ok?await v.json():{};
  if(check.success!==true||check.hostname!=='gadda.store'||check.action!=='newsletter')return json({error:'Security check failed. Please retry.'},422);
+ const signupSource=b.source==='footer'
+   ? 'footer-single-opt-in-v1'
+   : 'homepage-single-opt-in-v1';
  const ts=now(), tokenHash=await hash(crypto.randomUUID()+crypto.randomUUID());
  const row=await env.CONVERSION_DB.prepare(`INSERT INTO conversion_newsletter(email,token_hash,requested_at,expires_at,state,source,confirmed_at)
- SELECT ?,?,?,?,'confirmed','homepage-single-opt-in-v1',?
+ SELECT ?,?,?,?,'confirmed',?,?
  WHERE NOT EXISTS (SELECT 1 FROM conversion_newsletter_optouts WHERE email=?)
  ON CONFLICT(email) DO UPDATE SET token_hash=excluded.token_hash,requested_at=excluded.requested_at,
  expires_at=excluded.expires_at,state='confirmed',source=excluded.source,confirmed_at=excluded.confirmed_at
- WHERE conversion_newsletter.state='pending' RETURNING email,token_hash`).bind(email,tokenHash,ts,ts+86400,ts,email).first();
+ WHERE conversion_newsletter.state='pending' RETURNING email,token_hash`).bind(email,tokenHash,ts,ts+86400,signupSource,ts,email).first();
  if(row){background(ctx,metric(env,'newsletter_single_opt_in'));if(env.CONVERSION_RESEND_KEY&&env.CONVERSION_FROM)background(ctx,welcome(env,row));}
  // Same reply for existing, suppressed and new addresses: no membership oracle.
  return json({ok:true,message:'Thanks! Your newsletter request is saved.'});
@@ -93,6 +96,7 @@ function start(){
   try{const r=await fetch(api+'/signup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:email.value,consent:true,token:t}),signal:AbortSignal.timeout(30000)});const b=await r.json();
    if(!r.ok||b.ok!==true)throw Error(b.error||'Please try again.');
    done=true;busy=false;try{localStorage.setItem('gaddaNewsletterDoneV1','1')}catch{};
+   window.dispatchEvent(new Event('gadda:newsletter-saved'));
    if(closed)return;button.hidden=true;email.disabled=true;challenge.hidden=true;status.textContent='Thanks! Your newsletter request is saved.';d.querySelector('.gadda-guest').textContent='Continue shopping';
   }catch(e){if(closed)return;restore(e?.message||'Connection unavailable. Please try again.');reset()}
  }
@@ -118,6 +122,10 @@ export default {async fetch(req,env,ctx){const u=new URL(req.url);if(u.hostname!
  try{
   if(u.pathname===API+'/popup.js'&&req.method==='GET')return new Response(client(env.CONVERSION_SITE_KEY||''),{headers:{...HEADERS,'Content-Type':'application/javascript; charset=utf-8'}});
   if(u.pathname===API+'/popup.css'&&req.method==='GET')return new Response(css,{headers:{...HEADERS,'Content-Type':'text/css; charset=utf-8'}});
+  if(u.pathname===API+'/config'&&req.method==='GET')
+    return goodSite(env.CONVERSION_SITE_KEY)
+      ? json({siteKey:env.CONVERSION_SITE_KEY,enforced:true})
+      : json({error:'Signup unavailable'},503);
   if(u.pathname===API+'/signup')return await signup(req,env,ctx);
   if(u.pathname===API+'/confirm')return await confirm(req,env,ctx,u);
   if(u.pathname===API+'/unsubscribe')return await unsubscribe(req,env,ctx,u);
