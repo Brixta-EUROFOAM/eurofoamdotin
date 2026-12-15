@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   if (!data) return { title: "Comparison not found", robots: { index: false } };
   return { title: `${data.brand} Mattress Alternatives`, description: data.description,
     alternates: { canonical: `/alternatives/${data.slug}` },
-    openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},], title: data.title, description: data.description, url: `/alternatives/${data.slug}` } };
+    openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }], title: data.title, description: data.description, url: `/alternatives/${data.slug}` } };
 }
 
 export default async function AlternativePage({ params }: Params) {

@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   title: { absolute: "GADDA Mattresses Online | Honest Comfort. Honest Prices." },
   description: "Shop GADDA mattresses in Assam and Meghalaya or send us any mattress listing. We’ll check what’s inside, the delivered price for your size and the return terms.",
   alternates: { canonical: "/" },
-  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},],
+  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }],
     title: "GADDA Mattresses Online | Honest Comfort. Honest Prices.",
     description: "Send GADDA any mattress listing. We’ll check what’s inside, what your size costs delivered, and the return terms.",
     url: "/",

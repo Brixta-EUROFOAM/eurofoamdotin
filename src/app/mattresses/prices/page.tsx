@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   title: "Mattress Prices – Compare GADDA Sizes",
   description: "Compare mattress prices for the same queen size and thickness. Check delivery by PIN code and send GADDA any listing for a second opinion.",
   alternates: { canonical: "/mattresses/prices" },
-  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},], title: "Mattress Price Comparison | GADDA", description: "GADDA mattress sizes, specifications, pricing and PIN-based delivery checks.", url: "/mattresses/prices" },
+  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }], title: "Mattress Price Comparison | GADDA", description: "GADDA mattress sizes, specifications, pricing and PIN-based delivery checks.", url: "/mattresses/prices" },
   twitter: { images: ["https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg"], card: "summary_large_image" },
 };
 

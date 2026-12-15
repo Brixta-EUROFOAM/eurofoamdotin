@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   title: "Mattress Problems: Too Hard, Soft or Hot",
   description: "Troubleshoot firmness, sinking, heat and mattress returns. Find practical fixes and compare replacements in Assam and Meghalaya.",
   alternates: { canonical: "/guides/mattress-problems" },
-  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},],
+  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }],
     title: "Mattress Problems & Solutions | GADDA",
     description: "Identify the issue before buying another mattress. Practical guides on firmness, sagging, heat and returns.",
     url: "/guides/mattress-problems",

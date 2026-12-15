@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: path },
-  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},], type: "article", title, description, url: path, publishedTime: published, modifiedTime: checked },
+  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }], type: "article", title, description, url: path, publishedTime: published, modifiedTime: checked },
 };
 
 export default async function WakefitListingCheckPage() {
