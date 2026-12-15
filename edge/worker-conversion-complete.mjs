@@ -111,8 +111,52 @@ function start(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();})();`;}
 
 function cspNonce(res){const c=res.headers.get('content-security-policy');if(!c)return '';const dirs=new Map(c.split(';').map(s=>s.trim().split(/\s+/)).filter(x=>x[0]).map(x=>[x[0],x.slice(1)]));const src=dirs.get('script-src-elem')||dirs.get('script-src')||dirs.get('default-src');if(!src)return '';const n=src.find(x=>/^'nonce-[A-Za-z0-9+/_=-]+'$/.test(x));if(n)return n.slice(7,-1);return src.includes("'self'")&&!src.includes("'strict-dynamic'")?'':null;}
+
+// GADDA_GLOBAL_OG_IMAGE_V1
+function ensureHomeSocialImage(req, response) {
+  if (
+    req.method !== 'GET' ||
+    response.status !== 200 ||
+    req.headers.has('RSC') ||
+    !response.headers.get('Content-Type')?.includes('text/html')
+  ) return response;
+
+  let hasImage = false;
+
+  const headers = new Headers(response.headers);
+  headers.delete('Content-Length');
+  headers.delete('ETag');
+
+  const markup =
+    '<meta property="og:image" content="https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg">' +
+    '<meta property="og:image:type" content="image/jpeg">' +
+    '<meta property="og:image:alt" content="GADDA Pro mattress construction">';
+
+  return new HTMLRewriter()
+    .on('head meta[property="og:image"]', {
+      element(e) {
+        if (e.getAttribute('content')?.trim()) {
+          hasImage = true;
+        }
+      }
+    })
+    .on('head', {
+      element(e) {
+        e.onEndTag(end => {
+          if (!hasImage) {
+            end.before(markup, {html: true});
+          }
+        });
+      }
+    })
+    .transform(new Response(response.body, {
+      status: response.status,
+      headers
+    }));
+}
+
 export async function home(req,env,ctx,supplied){
- if(!supplied)ctx.passThroughOnException();const r=supplied||await fetch(req);if(req.method!=='GET'||r.status!==200||!r.headers.get('Content-Type')?.includes('text/html')||req.headers.has('RSC')||!goodSite(env.CONVERSION_SITE_KEY)||!env.CONVERSION_RESEND_KEY||!env.CONVERSION_TURNSTILE_SECRET)return r;
+ if(!supplied)ctx.passThroughOnException();const r=ensureHomeSocialImage(req,supplied||await fetch(req));if(req.method!=='GET'||r.status!==200||!r.headers.get('Content-Type')?.includes('text/html')||req.headers.has('RSC')||!goodSite(env.CONVERSION_SITE_KEY)||!env.CONVERSION_RESEND_KEY||!env.CONVERSION_TURNSTILE_SECRET)return r;
  const nonce=cspNonce(r);if(nonce===null)return r;
  const h=new Headers(r.headers);h.delete('Content-Length');h.delete('ETag');h.set('X-Gadda-Newsletter','edge');h.set('Cache-Control','private, no-store');
  const markup='<script defer src="'+API+'/popup.js?v=single1"'+(nonce?' nonce="'+esc(nonce)+'"':'')+'></script>';

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title,
   description,
   alternates: { canonical: "/mattress-check" },
-  openGraph: { title: `${title} | GADDA`, description, url: "/mattress-check" },
+  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},], title: `${title} | GADDA`, description, url: "/mattress-check" },
 };
 
 export default async function MattressCheckPage() {

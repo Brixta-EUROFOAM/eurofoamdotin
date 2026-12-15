@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Return The Sleep Company Mattress: Steps",
   description: "How to request a The Sleep Company mattress return: official support, trial eligibility and refund checks, plus replacement advice.",
   alternates: { canonical: "/guides/the-sleep-company-mattress-return" },
-  openGraph: {
+  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},],
     title: "How to Return The Sleep Company Mattress | Independent Guide",
     description: "Practical return-request steps, original policy sources and replacement buying guidance.",
     url: "/guides/the-sleep-company-mattress-return",

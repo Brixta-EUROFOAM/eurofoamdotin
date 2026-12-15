@@ -70,6 +70,7 @@ with tempfile.TemporaryDirectory(dir=edge) as temp:
         html = html.replace('{{' + marker + '}}', '/edge-preview/gadda-pro/' + filename)
     if re.search(r'\{\{[A-Z]+\}\}', html):
         raise SystemExit('Unresolved campaign template marker.')
+    shutil.copyfile(campaign / 'og-gadda-pro.jpg', preview / 'og-gadda-pro.jpg')
     (preview / 'index.html').write_text(html, encoding='utf-8')
     print('Campaign initial HTML:', len(html.encode('utf-8')), 'bytes (before compression)')
     if args.next_static:

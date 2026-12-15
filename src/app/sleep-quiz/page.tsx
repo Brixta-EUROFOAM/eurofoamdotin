@@ -25,7 +25,7 @@ export const metadata: Metadata = {
   title: "Mattress Finder | Three Mattresses. No Nonsense." ,
   description: "Bed too hard, too soft, too warm or just uncomfortable? Start with your concern and compare three GADDA mattresses in four questions. Assam and Meghalaya delivery eligibility.",
   alternates: { canonical: "/sleep-quiz" },
-  openGraph: {
+  openGraph: { images: [{ url: "https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg", alt: "GADDA Pro mattress construction" }},],
     title: "SleepMatch | Which GADDA Mattress Is Right for You?",
     description: "Real foam constructions, clear trade-offs and a four-question mattress finder with an instant price and checkout.",
     url: "/sleep-quiz",
