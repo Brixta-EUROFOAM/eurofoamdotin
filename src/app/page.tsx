@@ -25,15 +25,15 @@ import LocalAnswers from "@/components/store/LocalAnswers";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: { absolute: "GADDA Mattresses Online | Assam & Meghalaya" },
+  title: { absolute: "GADDA Mattresses Online | Honest Comfort. Honest Prices." },
   description: "Shop GADDA mattresses in Assam and Meghalaya or send us any mattress listing. We’ll check what’s inside, the delivered price for your size and the return terms.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "GADDA Mattresses Online | Assam & Meghalaya",
+    title: "GADDA Mattresses Online | Honest Comfort. Honest Prices.",
     description: "Send GADDA any mattress listing. We’ll check what’s inside, what your size costs delivered, and the return terms.",
     url: "/",
   },
-  twitter: { title: "GADDA Mattresses Online | Assam & Meghalaya" },
+  twitter: { title: "GADDA Mattresses Online | Honest Comfort. Honest Prices." },
 };
 
 export default async function Home() {

@@ -35,7 +35,7 @@ const yatra = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(publicOrigin() || "https://gadda.store"),
   title: {
-    default: "GADDA Mattresses Online | Assam & Meghalaya",
+    default: "GADDA Mattresses Online | Honest Comfort. Honest Prices.",
     template: "%s | GADDA Mattresses",
   },
   description:
@@ -45,8 +45,8 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "GADDA",
     locale: "en_IN",
-    title: "GADDA Mattresses Online | Assam & Meghalaya",
-    description: "Compare GADDA mattress construction, sizes and prices. Delivery for eligible PIN codes in Assam and Meghalaya only.",
+    title: "GADDA Mattresses Online | Honest Comfort. Honest Prices.",
+    description: "Compare GADDA Regular, Pro and Ultimate mattresses. Explore foam construction, custom sizes, transparent pricing and our 100-night trial.",
     images: [{ url: "/products/gadda-regular/v3-bed-angle.webp", alt: "GADDA Regular mattress" }],
   },
   twitter: { card: "summary_large_image", images: ["/products/gadda-regular/v3-bed-angle.webp"] },
