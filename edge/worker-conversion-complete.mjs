@@ -123,6 +123,8 @@ function ensureHomeSocialImage(req, response) {
   ) return response;
 
   let hasImage = false;
+  let hasType = false;
+  // GADDA_OG_TYPE_V1
 
   const headers = new Headers(response.headers);
   headers.delete('Content-Length');
@@ -134,6 +136,13 @@ function ensureHomeSocialImage(req, response) {
     '<meta property="og:image:alt" content="GADDA Pro mattress construction">';
 
   return new HTMLRewriter()
+    .on('head meta[property="og:type"]', {
+      element(e) {
+        if (e.getAttribute('content')?.trim()) {
+          hasType = true;
+        }
+      }
+    })
     .on('head meta[property="og:image"]', {
       element(e) {
         if (e.getAttribute('content')?.trim()) {
@@ -144,6 +153,12 @@ function ensureHomeSocialImage(req, response) {
     .on('head', {
       element(e) {
         e.onEndTag(end => {
+          if (!hasType) {
+            end.before(
+              '<meta property="og:type" content="website">',
+              {html: true}
+            );
+          }
           if (!hasImage) {
             end.before(markup, {html: true});
           }
