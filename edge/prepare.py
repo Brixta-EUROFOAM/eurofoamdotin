@@ -71,6 +71,9 @@ with tempfile.TemporaryDirectory(dir=edge) as temp:
     if re.search(r'\{\{[A-Z]+\}\}', html):
         raise SystemExit('Unresolved campaign template marker.')
     shutil.copyfile(campaign / 'og-gadda-pro.jpg', preview / 'og-gadda-pro.jpg')
+    # GADDA_DREAMSCAPE_V4
+    for wallpaper in ('dream-earth.jpg', 'dream-saturn.jpg'):
+        shutil.copyfile(campaign / wallpaper, preview / wallpaper)
     (preview / 'index.html').write_text(html, encoding='utf-8')
     print('Campaign initial HTML:', len(html.encode('utf-8')), 'bytes (before compression)')
     if args.next_static:

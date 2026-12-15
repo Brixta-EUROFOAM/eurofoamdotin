@@ -371,3 +371,87 @@
 
   button.disabled=false;updateLinks();pageView();syncMetaPixel();
 })();
+
+
+// GADDA_DREAMSCAPE_V4
+(()=>{
+ const stage=document.getElementById('ds-frame'); if(!stage)return;
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const fine=matchMedia('(pointer:fine)');
+ const caption=document.getElementById('ds-scene-caption');
+ const captions={earth:'01 / The Blue Marble · Apollo 17 / NASA',saturn:'02 / Saturn · NASA / Kevin Gill',quiet:'03 / Quiet · An imagined world'};
+ stage.querySelectorAll('[data-ds-world]').forEach(button=>button.addEventListener('click',()=>{
+  const w=button.dataset.dsWorld;if(!Object.hasOwn(captions,w))return;
+  stage.dataset.world=w;caption.textContent=captions[w];
+  stage.querySelectorAll('[data-ds-world]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ }));
+ let frame=0;stage.addEventListener('pointermove',e=>{
+  if(reduce.matches||!fine.matches||e.pointerType==='touch')return;
+  const r=stage.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5;const y=(e.clientY-r.top)/r.height-.5;
+  cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{stage.style.setProperty('--dx',(x*38).toFixed(1)+'px');stage.style.setProperty('--dy',(y*24).toFixed(1)+'px')});
+ });stage.addEventListener('pointerleave',()=>{cancelAnimationFrame(frame);stage.style.setProperty('--dx','0px');stage.style.setProperty('--dy','0px')});
+ const reasons={old:['Retire it with dignity. Tell us your current mattress size and what you would like to change.','I want to replace my old mattress. Please help me choose GADDA Pro.'],new:['Start with your bed dimensions. We can help you choose thickness, construction and price.','I am setting up a new bedroom. Please help me choose GADDA Pro.'],price:['Fair enough. Send us your bed size, or see the exact price using the configurator below.','Please send me the GADDA Pro price and delivery details.']};
+ const answer=document.getElementById('ds-answer');const link=document.getElementById('ds-reason-wa');
+ document.querySelectorAll('[data-ds-reason]').forEach(button=>button.addEventListener('click',()=>{
+  const val=reasons[button.dataset.dsReason];if(!val)return;answer.textContent=val[0];link.href='https://wa.me/919957486346?text='+encodeURIComponent('Hi GADDA! '+val[1]);document.querySelectorAll('[data-ds-reason]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+ }));
+})();
+
+
+// GADDA_CINEMATIC_V1
+(() => {
+  const $ = id => document.getElementById(id);
+  const film = $('gd-film'), gate = $('gdf-gate'), form = $('lead-form');
+  if (!film || !gate || !form) return;
+  const scenes = [...film.querySelectorAll('[data-gdf-scene]')];
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const chapters = [
+    ['01 / 04 — THE CITY','The city<br>clocks out.','One last journey before tomorrow begins.','Take me closer ↓'],
+    ['02 / 04 — THE HOUSE','Out of<br>office.','No meetings. No more reps. Just you.','Open the door ↓'],
+    ['03 / 04 — THE ROOM','Do not<br>disturb.','Your only assignment tonight: switch off.','Reveal the mattress ↓'],
+    ['04 / 04 — THE REVEAL','GADDA<br>PRO.','Choose your size, thickness and support. Make rest part of your routine.','Choose my size →']
+  ];
+  let active = -1, queued = false;
+  const clamp = (v,min,max) => Math.max(min,Math.min(max,v));
+  function render(forced) {
+    const range = Math.max(1,film.offsetHeight-film.querySelector('.gdf-stage').offsetHeight);
+    const p = typeof forced==='number' ? forced : reduced.matches ? Math.max(0,active) : clamp(-film.getBoundingClientRect().top/range,0,1)*3;
+    const index = Math.round(p);
+    scenes.forEach((scene,i)=>{
+      scene.style.opacity=String(reduced.matches ? Number(i===index) : clamp(1-Math.abs(p-i),0,1));
+      scene.style.transform=reduced.matches?'none':`scale(${1+clamp(p-i+0.45,0,1)*0.38})`;
+    });
+    film.style.setProperty('--p',String(p/3));
+    if(index!==active){active=index;const c=chapters[index];$('gdf-step').textContent=c[0];$('gdf-title').innerHTML=c[1];$('gdf-text').textContent=c[2];$('gdf-next').textContent=c[3];}
+  }
+  function queue(){if(!queued){queued=true;requestAnimationFrame(()=>{queued=false;render();});}}
+  window.addEventListener('scroll',queue,{passive:true});window.addEventListener('resize',queue);render(0);
+  $('gdf-next').addEventListener('click',()=>{
+    if(active===3){$('purchase').scrollIntoView({behavior:reduced.matches?'instant':'smooth'});return;}
+    const next=active+1;if(reduced.matches){render(next);return;}
+    const range=film.offsetHeight-film.querySelector('.gdf-stage').offsetHeight;
+    window.scrollTo({top:window.scrollY+film.getBoundingClientRect().top+range*next/3,behavior:'smooth'});
+  });
+  // Reuse the existing callback handler, including Turnstile and explicit consent.
+  // Store only a session flag, never the customer's phone number in localStorage.
+  let seen=false;try{seen=sessionStorage.getItem('gaddaCinematicSeenV1')==='1';}catch{}
+  if(seen||!gate.showModal) return;
+  const anchor=document.createComment('gdf callback original location');form.before(anchor);
+  $('gdf-form-slot').append(form);
+  const phone=form.querySelector('[name=phone]');
+  const oldPlaceholder=phone?.placeholder;
+  if(phone)phone.placeholder='10-digit WhatsApp mobile number';
+  const status=$('status');let observer;
+  function finish(){
+    if(gate.open)gate.close();
+    observer?.disconnect();anchor.replaceWith(form);
+    if(phone)phone.placeholder=oldPlaceholder;
+    try{sessionStorage.setItem('gaddaCinematicSeenV1','1');}catch{}
+  }
+  $('gdf-skip').addEventListener('click',finish);
+  gate.addEventListener('cancel',e=>{e.preventDefault();finish();});
+  observer=new MutationObserver(()=>{if(status.dataset.ok==='true')finish();});
+  observer.observe(status,{attributes:true,attributeFilter:['data-ok']});
+  try{gate.showModal();}catch{finish();}
+})();
+

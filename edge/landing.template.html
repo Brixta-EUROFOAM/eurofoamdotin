@@ -123,6 +123,24 @@
     min-height:44px;
 }
 
+
+
+/* GADDA_DREAMSCAPE_V4 */
+:root{color-scheme:dark}body{--bg:#08090c;--ink:#f5f3ed;--muted:#aaa9b2;--cream:#f5f3ed;--panel:#15161a;--line:#383a42;--orange:#ff7841;background:var(--bg);color:var(--ink)}
+body>header.bar{max-width:none;padding:21px clamp(20px,5vw,80px);border-bottom:1px solid #ffffff19}.bar .label{color:#b7b6bf}.bar .brand{font-size:1.45rem}.bar .brand span{color:#ff7841}
+body>main.wrap{max-width:none}body>main.wrap>.trust,body>main.wrap>.lead,body>main.wrap>.product,body>main.wrap>.gd-privacy{max-width:1052px;margin-inline:auto}.gallery,.campaign-strip,#recovery-invite{display:none!important}
+.ds{font-family:Arial,Helvetica,sans-serif;margin-inline:calc(-1 * clamp(17px,4vw,44px));color:#f5f3ed;overflow:hidden}.ds a{text-underline-offset:5px}.ds-frame{position:relative;isolation:isolate;overflow:hidden;min-height:calc(100svh - 72px);display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,5vw,80px);background:#06070a;--dx:0px;--dy:0px;--tone:#94d8ff}
+.ds-frame[data-world=saturn]{--tone:#f3cf93}.ds-frame[data-world=quiet]{--tone:#b5edcc}
+.ds-stars{position:absolute;inset:0;z-index:-3;pointer-events:none;background-image:radial-gradient(1px 1px at 12% 17%,#fff 80%,transparent),radial-gradient(1px 1px at 78% 36%,#d7e6ff 80%,transparent),radial-gradient(1px 1px at 42% 76%,#fff 80%,transparent),radial-gradient(1.5px 1.5px at 88% 88%,#fff 80%,transparent);background-size:173px 191px,241px 233px,313px 283px,391px 353px;opacity:.45}
+.ds-world{position:absolute;z-index:-2;inset:0;overflow:hidden;pointer-events:none}.ds-world img{position:absolute;right:-4%;top:50%;width:min(76vw,1100px);max-width:none;height:auto;object-fit:contain;opacity:0;transform:translate(var(--dx),calc(-50% + var(--dy))) scale(.94);transition:opacity .8s ease,transform 1.2s cubic-bezier(.2,.7,.2,1);mix-blend-mode:screen}.ds-frame[data-world=earth] .ds-earth,.ds-frame[data-world=saturn] .ds-saturn{opacity:.94;transform:translate(var(--dx),calc(-50% + var(--dy))) scale(1)}.ds-world .ds-saturn{width:min(90vw,1400px);right:-13%}.ds-quiet{position:absolute;right:1%;top:12%;width:min(65vw,800px);aspect-ratio:1;border-radius:50%;opacity:0;background:radial-gradient(circle at 40% 36%,#e1fff0 0%,#7eae95 18%,#245c4b 43%,#0d2728 63%,transparent 71%);filter:blur(3px);transition:opacity .8s;transform:translate(var(--dx),var(--dy))}.ds-frame[data-world=quiet] .ds-quiet{opacity:.8}.ds-world:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#06070a 2%,#06070aec 26%,#06070a22 72%,transparent),linear-gradient(0deg,#06070a 0%,transparent 25%)}
+.ds-meta,.ds-bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}.ds-meta{color:#b3b3c2}.ds-meta a{color:#fff}.ds-head{position:relative;max-width:1100px;margin:clamp(35px,6vh,90px) 0 30px}.ds-head .ds-kicker{font-size:11px;font-weight:800;letter-spacing:.18em;color:var(--tone);margin-bottom:20px}.ds-head h1,.ds-title{font-family:Arial,Helvetica,sans-serif;font-weight:900;line-height:.84;letter-spacing:-.075em;text-transform:uppercase;margin:0;font-size:clamp(58px,11vw,176px)}.ds-head h1>span{display:block;overflow:hidden;padding-bottom:.09em}.ds-head h1>span>span{display:block;animation:ds-rise .9s cubic-bezier(.22,.8,.22,1) both}.ds-head h1>span:nth-child(2)>span{animation-delay:.13s;color:var(--tone);transition:color .5s}.ds-head h1>span:nth-child(3)>span{animation-delay:.26s}@keyframes ds-rise{from{transform:translateY(110%)}to{transform:translateY(0)}}
+.ds-deck{max-width:40ch;color:#dddde2;font-size:clamp(14px,1.5vw,19px);line-height:1.5;margin:24px 0 20px}.ds-wa{display:inline-flex;align-items:center;justify-content:space-between;gap:24px;min-height:62px;max-width:100%;padding:17px 23px;border:1px solid #f5f3ed;border-radius:100px;background:#f5f3ed;color:#08090c;text-decoration:none;font-weight:850;font-size:clamp(15px,1.5vw,18px);transition:transform .2s,background .3s,border-color .3s;box-shadow:0 0 32px #ffffff13}.ds-wa:hover,.ds-wa:focus-visible{background:var(--tone,#c7eedc);border-color:var(--tone,#c7eedc);transform:translateY(-3px)}.ds-wa span{font-size:23px}.ds-other{display:inline-flex;gap:16px;flex-wrap:wrap;margin:14px 0 0;font-size:12px;color:#dddde2}.ds-other a{color:inherit}.ds-bottom{flex-wrap:wrap;align-items:end}.ds-worlds{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.ds-worlds button{color:#e5e5e9;background:#14151bbd;border:1px solid #777985;border-radius:100px;padding:10px 15px;min-height:44px;font-size:11px;font-weight:700;cursor:pointer}.ds-worlds button[aria-pressed=true]{background:var(--tone);color:#08090c;border-color:var(--tone)}.ds-worlds button:hover{border-color:#fff}.ds-caption{font-size:10px;color:#b6b5bf;letter-spacing:.04em;text-transform:none;max-width:300px;text-align:right}.ds-caption a{color:#b6b5bf}.ds-scroll{color:#f5f3ed;font-size:11px;text-decoration:none}
+.ds-play{padding:clamp(45px,10vw,140px) clamp(22px,9vw,150px);background:#e9e8e2;color:#15161a}.ds-play .ds-title{font-size:clamp(45px,8vw,116px);max-width:13ch}.ds-play .ds-kicker,.ds-finish .ds-kicker{font-size:11px;letter-spacing:.15em;font-weight:750;margin-bottom:22px}.ds-play p.ds-intro{margin:24px 0;color:#44454a;max-width:50ch}.ds-options{display:grid;gap:0;border-top:1px solid #8a8a8e;margin-top:28px}.ds-options button{display:grid;grid-template-columns:36px 1fr 26px;align-items:center;text-align:left;gap:10px;padding:20px 0;background:none;border:0;border-bottom:1px solid #8a8a8e;color:#15161a;font-size:clamp(16px,2.5vw,28px);font-weight:800;transition:padding .2s,color .2s}.ds-options button:hover,.ds-options button[aria-pressed=true]{padding-left:12px;color:#355f68}.ds-options small{font-size:11px;font-weight:700;color:#606267}.ds-answer{min-height:74px;margin:20px 0;font-size:15px;line-height:1.5;color:#3a3c41}.ds-play .ds-wa{background:#15161a;color:#fff;border-color:#15161a}.ds-play .ds-wa:hover{background:#355f68}.ds-finish{padding:clamp(45px,9vw,120px) clamp(22px,9vw,150px);background:#0c1018}.ds-finish .ds-title{font-size:clamp(42px,8vw,100px);max-width:14ch}.ds-finish p:not(.ds-kicker){margin:18px 0;max-width:46ch;color:#c4c4cd}.ds-finish .ds-other{margin-left:14px}
+.ds-credits{padding:14px clamp(22px,5vw,80px);font-size:11px;color:#aaa9b2;background:#08090c}.ds-credits a{color:inherit}.ds-credit-text{margin-top:8px;max-width:75ch}.ds-credits summary{cursor:pointer;min-height:32px}.ds-credits p{margin-top:7px}
+.recovery-float,.sticky .recovery-chat,.purchase .recovery-chat{background:#e9e8e2;color:#15161a;border-color:#e9e8e2}.recovery-float{bottom:16px;right:16px}.purchase{margin-top:35px}.ds-frame:focus-within .ds-world img{transition:opacity .5s}
+@media(max-width:759px){.ds-frame{min-height:calc(100svh - 70px);padding:20px 19px 90px}.ds-world img{right:-27%;top:39%;width:120vw}.ds-world .ds-saturn{right:-40%;width:155vw}.ds-quiet{right:-20%;top:8%;width:100vw}.ds-world:after{background:linear-gradient(90deg,#06070a9c,#06070a15),linear-gradient(0deg,#06070a 0%,#06070ae8 21%,transparent 70%)}.ds-head h1{font-size:clamp(51px,13.6vw,94px)}.ds-head{margin:24px 0 26px}.ds-head .ds-kicker{margin-bottom:13px}.ds-deck{margin:14px 0 15px;max-width:32ch}.ds-wa{min-height:54px;padding:13px 17px}.ds-caption{text-align:left}.ds-worlds{gap:5px}.ds-worlds button{padding:9px 12px}.ds-play,.ds-finish{padding:50px 20px}.ds-finish .ds-other{margin-left:0}.ds-options button{padding-block:17px}.ds-meta{font-size:9px}.ds-bottom{gap:12px}}
+@media(prefers-reduced-motion:reduce){.ds-head h1>span>span{animation:none}.ds-world img,.ds-quiet,.ds-wa,.ds-options button{transition:none;transform:none}.ds-world img{transform:translateY(-50%)}html{scroll-behavior:auto}}
+
 </style>
 
 <meta property="og:type" content="website">
@@ -138,10 +156,95 @@
 <meta name="twitter:title" content="GADDA Pro Mattress">
 <meta name="twitter:image" content="https://gadda.store/edge-preview/gadda-pro/og-gadda-pro.jpg">
 
+<style>
+/* GADDA_CINEMATIC_V1 */
+#gd-film{height:330vh;height:330svh;position:relative;background:#111017;isolation:isolate;--p:0}
+.gdf-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;isolation:isolate;background:#141019}
+.gdf-scene{position:absolute;inset:0;display:grid;place-items:center;overflow:hidden;opacity:0;pointer-events:none;will-change:opacity,transform}
+.gdf-scene:first-child{opacity:1}.gdf-scene svg{width:100%;height:100%;object-fit:cover;max-width:none}
+.gdf-room{background:radial-gradient(ellipse at 70% 40%,#93613d,#1b1416 70%)}
+.gdf-room img{width:100%;height:100%;object-fit:cover;filter:brightness(.68)}
+.gdf-product{background:radial-gradient(ellipse at 50% 45%,#75553b,#161214 70%);padding:10vh 8vw 25vh}
+.gdf-product img{max-width:min(70vw,650px);max-height:52vh;object-fit:contain;filter:drop-shadow(0 30px 40px #0008);border-radius:20px}
+.gdf-shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#0a080b9c,transparent 28%,transparent 42%,#0a080be8 92%)}
+.gdf-top{position:absolute;top:max(18px,env(safe-area-inset-top));left:clamp(18px,5vw,60px);right:clamp(18px,5vw,60px);display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:3;color:#fff}
+.gdf-top a{font-size:13px;font-weight:750;text-decoration:underline;text-underline-offset:5px}.gdf-logo{font-size:24px;font-weight:950;letter-spacing:-.05em}.gdf-logo b{color:#ff641f}
+.gdf-copy{position:absolute;z-index:2;bottom:clamp(100px,17vh,180px);left:clamp(20px,7vw,100px);right:clamp(20px,7vw,100px);color:#fff;max-width:950px}
+.gdf-copy h2{font-size:clamp(3rem,9vw,8rem);line-height:.91;letter-spacing:-.05em;text-shadow:0 4px 30px #0007;margin:10px 0 16px}.gdf-copy p{max-width:40ch;color:#f4e8d9;font-size:clamp(14px,2vw,19px)}
+.gdf-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.gdf-controls button,.gdf-controls a,.gdf-gate button.gdf-skip{border:1px solid #ffffff55;background:#171318bd;color:#fff;padding:12px 18px;border-radius:100px;font-weight:800;min-height:44px;text-decoration:none}.gdf-controls button{background:#ff641f;color:#17100c;border-color:#ff641f}
+.gdf-progress{height:3px;background:#ffffff3b;position:absolute;left:5vw;right:5vw;bottom:80px;z-index:3;border-radius:9px;overflow:hidden}.gdf-progress i{display:block;width:100%;height:100%;background:#ff641f;transform:scaleX(var(--p));transform-origin:left}
+.gdf-step{font-size:12px;font-weight:800;letter-spacing:.17em;color:#ff9d70}.gdf-gate{width:min(100% - 28px,520px);max-height:92svh;overflow:auto;padding:clamp(20px,5vw,38px);border:1px solid #725746;border-radius:24px;color:#faf3e8;background:#201a18;box-shadow:0 24px 100px #0009}.gdf-gate::backdrop{background:#100c11;opacity:.99}.gdf-gate h2{font-size:clamp(2rem,6vw,3.4rem);margin:14px 0 8px}.gdf-gate p{margin-bottom:12px}.gdf-gate #lead-form{margin:16px 0;display:grid;gap:10px;width:100%;max-width:none}.gdf-gate .gdf-skip{display:block;width:100%;text-align:center;margin-top:8px}.gdf-gate .field{display:grid;gap:5px}.gdf-gate input:not([type=checkbox]),.gdf-gate select{width:100%;min-height:44px}.gdf-gate .hp{position:absolute;left:-10000px}.gdf-gate .small{font-size:12px;color:#c9bdb0}body:has(.gdf-gate[open]){overflow:hidden}body:has(.gdf-gate[open]) .recovery-invite{display:none!important}
+@media(max-width:700px){.gdf-copy{bottom:125px}.gdf-product{padding:8vh 5vw 30vh}.gdf-product img{max-width:85vw}.gdf-controls button,.gdf-controls a{padding:10px 13px}.gdf-copy h2{font-size:clamp(3rem,13vw,5rem)}}
+@media(prefers-reduced-motion:reduce){#gd-film{height:auto}.gdf-stage{position:relative;min-height:660px}.gdf-scene{transform:none!important}.gdf-progress{display:none}}
+</style>
 </head>
 <body>
+
+<!-- GADDA_CINEMATIC_V1 -->
+<dialog id="gdf-gate" class="gdf-gate" aria-labelledby="gdf-gate-title">
+  <div class="gdf-logo">GADDA <b>गद्दा</b></div>
+  <p class="gdf-step">THE NIGHT SHIFT / 01</p>
+  <h2 id="gdf-gate-title">Clock out.<br>Dream in.</h2>
+  <p>Want help choosing your mattress? Leave your name and WhatsApp-capable mobile number to request a call from GADDA about your enquiry.</p>
+  <div id="gdf-form-slot"></div>
+  <button type="button" class="gdf-skip" id="gdf-skip">Explore without sharing my number →</button>
+  <p class="small">No account required. No marketing subscription. <a href="/policies/privacy">Privacy policy</a>.</p>
+</dialog>
+<section id="gd-film" aria-label="GADDA Pro interactive night journey">
+ <div class="gdf-stage">
+  <div class="gdf-scene" data-gdf-scene>
+   <svg viewBox="0 0 900 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="gdf-sky" x2="0" y2="1"><stop stop-color="#110e24"/><stop offset=".55" stop-color="#a64954"/><stop offset="1" stop-color="#f7a365"/></linearGradient><linearGradient id="gdf-road" x2="0" y2="1"><stop stop-color="#423044"/><stop offset="1" stop-color="#12111b"/></linearGradient><pattern id="gdf-windows" width="24" height="35" patternUnits="userSpaceOnUse"><rect x="5" y="7" width="7" height="12" rx="1" fill="#efaf73" opacity=".55"/></pattern></defs>
+    <path fill="url(#gdf-sky)" d="M0 0H900V1100H0z"/><circle cx="640" cy="365" r="110" fill="#ffd0a0" opacity=".84"/>
+    <path fill="#422943" d="M0 550L165 395 295 500 420 355 585 510 730 380 900 530V800H0Z"/>
+    <path fill="#211c32" d="M0 500H90V740H0ZM105 390H190V740H105ZM205 510H283V740H205ZM300 440H365V740H300ZM635 480H710V740H635ZM725 370H810V740H725ZM825 485H900V740H825Z"/>
+    <path fill="url(#gdf-windows)" d="M0 500H90V740H0ZM105 390H190V740H105ZM205 510H283V740H205ZM300 440H365V740H300ZM635 480H710V740H635ZM725 370H810V740H725ZM825 485H900V740H825Z"/>
+    <path fill="#302439" d="M0 720H900V1100H0Z"/><path fill="url(#gdf-road)" d="M402 686H498L900 1100H0Z"/>
+    <path stroke="#ffbd86" stroke-width="3" stroke-dasharray="16 32" opacity=".8" d="M450 730V1100"/><path fill="none" stroke="#a56162" stroke-width="5" d="M402 686L0 1100M498 686L900 1100"/>
+    <g fill="#ffc38b"><circle cx="65" cy="185" r="2"/><circle cx="240" cy="110" r="2"/><circle cx="465" cy="182" r="2"/><circle cx="720" cy="125" r="3"/><circle cx="845" cy="220" r="2"/></g>
+    <g stroke="#1a1726" stroke-width="13" stroke-linecap="round" fill="none"><path d="M100 950Q120 630 120 570M120 570Q45 520 8 555M120 570Q185 488 235 550M120 570Q32 580 20 650M120 570Q195 565 222 636M800 950Q780 630 780 570M780 570Q705 520 668 555M780 570Q845 488 895 550M780 570Q692 580 680 650M780 570Q855 565 882 636"/></g>
+   </svg>
+  </div>
+  <div class="gdf-scene" data-gdf-scene>
+   <svg viewBox="0 0 900 1100" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs><linearGradient id="gdf-house-sky" x2="0" y2="1"><stop stop-color="#141126"/><stop offset="1" stop-color="#5a3441"/></linearGradient><linearGradient id="gdf-glass" x2="0" y2="1"><stop stop-color="#edb579"/><stop offset="1" stop-color="#87503c"/></linearGradient></defs>
+    <rect width="900" height="1100" fill="url(#gdf-house-sky)"/><circle cx="670" cy="190" r="48" fill="#ffe2b4"/><path d="M0 700L170 530 350 675 620 490 900 655V1100H0Z" fill="#201c2b"/><path d="M0 850H900V1100H0Z" fill="#100f19"/>
+    <path d="M90 475L400 330 810 430V800H90Z" fill="#493c3e"/><path d="M90 475L400 330 810 430 510 520Z" fill="#74605b"/><path d="M90 475L510 520V800H90Z" fill="#31272e"/><path d="M510 520L810 430V800H510Z" fill="#62504a"/><path d="M145 525L460 550V745H145Z" fill="url(#gdf-glass)"/><path d="M555 545L760 485V715L555 760Z" fill="url(#gdf-glass)"/><path d="M250 534V745M355 542V745M655 515V738" stroke="#3d2d31" stroke-width="10"/><path d="M0 800H900M0 845H900" stroke="#9f735f" stroke-width="6"/><path d="M350 800L550 800 800 1100H100Z" fill="#49353b"/>
+    <g fill="#ffc884"><circle cx="100" cy="820" r="6"/><circle cx="220" cy="820" r="6"/><circle cx="680" cy="820" r="6"/><circle cx="800" cy="820" r="6"/></g>
+   </svg>
+  </div>
+  <div class="gdf-scene gdf-room" data-gdf-scene><img src="/products/gadda-pro/bedroom.webp" alt="GADDA Pro in a bedroom" loading="lazy" decoding="async"></div>
+  <div class="gdf-scene gdf-product" data-gdf-scene><img src="/products/_optimized/ead12e0609138134ba97-768.webp" alt="GADDA Pro mattress construction" loading="lazy" decoding="async"></div>
+  <div class="gdf-shade"></div><div class="gdf-top"><span class="gdf-logo">GADDA <b>गद्दा</b></span><a href="#purchase">Skip to price &amp; sizes ↗</a></div>
+  <div class="gdf-copy"><div class="gdf-step" id="gdf-step">01 / 04 — THE CITY</div><h2 id="gdf-title">The city<br>clocks out.</h2><p id="gdf-text">One last journey before tomorrow begins.</p><div class="gdf-controls"><button type="button" id="gdf-next">Take me closer ↓</button><a href="#purchase">Shop GADDA Pro</a></div></div>
+  <div class="gdf-progress" aria-hidden="true"><i></i></div>
+ </div>
+</section>
+<noscript><style>#gd-film{height:auto}.gdf-stage{position:relative;height:70vh}#gdf-next{display:none}</style></noscript>
+
 <header class="wrap bar"><a class="brand" href="/" aria-label="GADDA home">GADDA<span lang="hi">गद्दा</span></a><span class="label">Rest is part of the work.</span></header>
 <main class="wrap">
+
+<!-- GADDA_DREAMSCAPE_V4 -->
+<div class="ds" id="dreamscape">
+<section class="ds-frame" id="ds-frame" data-world="earth" aria-labelledby="ds-title">
+<div class="ds-stars" aria-hidden="true"></div><div class="ds-world" aria-hidden="true"><img class="ds-earth" src="/edge-preview/gadda-pro/dream-earth.jpg" alt="" fetchpriority="high" decoding="async"><img class="ds-saturn" src="/edge-preview/gadda-pro/dream-saturn.jpg" alt="" loading="lazy" decoding="async"><div class="ds-quiet"></div></div>
+<div class="ds-meta"><span>GADDA PRO / THE NIGHT SHIFT</span><a href="#purchase">Shop mattress ↗</a></div>
+<div class="ds-head"><p class="ds-kicker">A LITTLE ESCAPE FROM THE EVERYDAY.</p><h1 id="ds-title"><span><span>GO</span></span><span><span>OFFLINE.</span></span><span><span>SLEEP.</span></span></h1><p class="ds-deck">The world can wait. Your next mattress doesn't have to. Tell us your bed size and we'll help you find your GADDA Pro.</p><a class="ds-wa" id="ds-main-wa" href="https://wa.me/919957486346?text=Hi%20GADDA%21%20I%20saw%20your%20GADDA%20Pro%20ad.%20Help%20me%20choose%20a%20mattress%20and%20confirm%20the%20price%20and%20delivery.">Talk to us on WhatsApp <span aria-hidden="true">↗</span></a><div class="ds-other"><a href="#purchase">See prices &amp; sizes</a><a href="#lead" data-intent="lead">Request a callback</a></div></div>
+<div class="ds-bottom"><div><p class="ds-kicker" style="margin-bottom:8px">CHANGE YOUR WORLD</p><div class="ds-worlds" role="group" aria-label="Choose your dream world"><button type="button" data-ds-world="earth" aria-pressed="true">01 / Earth</button><button type="button" data-ds-world="saturn" aria-pressed="false">02 / Saturn</button><button type="button" data-ds-world="quiet" aria-pressed="false">03 / Quiet</button></div></div><p class="ds-caption" id="ds-scene-caption" aria-live="polite">01 / The Blue Marble · Apollo 17 / NASA</p><a class="ds-scroll" href="#ds-play">Keep exploring ↓</a></div>
+</section>
+<section class="ds-play" id="ds-play" aria-labelledby="ds-play-title"><p class="ds-kicker">02 / A VERY IMPORTANT QUESTION.</p><h2 class="ds-title" id="ds-play-title">What's keeping you up?</h2><p class="ds-intro">Select your answer. We'll tailor the conversation, not your bedtime.</p><div class="ds-options" role="group" aria-label="Mattress shopping reason"><button type="button" data-ds-reason="old" aria-pressed="false"><small>01.</small><span>My old mattress needs to retire.</span><span aria-hidden="true">↗</span></button><button type="button" data-ds-reason="new" aria-pressed="false"><small>02.</small><span>New room. New mattress.</span><span aria-hidden="true">↗</span></button><button type="button" data-ds-reason="price" aria-pressed="false"><small>03.</small><span>Just show me the price.</span><span aria-hidden="true">↗</span></button></div><p class="ds-answer" id="ds-answer" aria-live="polite">Pick an answer, or speak to us directly. No obligation to buy.</p><a class="ds-wa" id="ds-reason-wa" href="https://wa.me/919957486346?text=Hi%20GADDA%21%20I%20saw%20your%20GADDA%20Pro%20ad.%20Help%20me%20choose%20a%20mattress%20and%20confirm%20the%20price%20and%20delivery.">Let's talk on WhatsApp <span aria-hidden="true">↗</span></a></section>
+<section class="ds-finish" aria-labelledby="ds-finish-title"><p class="ds-kicker">03 / BACK TO EARTH.</p><h2 class="ds-title" id="ds-finish-title">Dreams are free. Mattresses aren't.</h2><p>Choose your dimensions, thickness and support. See the price before you order. Or ask us to help you choose.</p><a class="ds-wa" href="#purchase">Find my GADDA Pro <span aria-hidden="true">↓</span></a><div class="ds-other"><a href="https://wa.me/919957486346?text=Hi%20GADDA%21%20I%20saw%20your%20GADDA%20Pro%20ad.%20Help%20me%20choose%20a%20mattress%20and%20confirm%20the%20price%20and%20delivery.">WhatsApp us ↗</a></div></section>
+<details class="ds-credits"><summary>Wallpaper credits &amp; privacy</summary><div class="ds-credit-text"><p>Earth: <a href="https://commons.wikimedia.org/wiki/File:The_Blue_Marble.jpg" rel="noopener noreferrer" target="_blank">The Blue Marble</a>, Apollo 17 / NASA, public domain. Saturn: <a href="https://commons.wikimedia.org/wiki/File:Natural_color_global_view_of_Saturn_and_its_rings.jpg" target="_blank" rel="noopener noreferrer">Natural color global view of Saturn and its rings</a>, NASA / Kevin Gill, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener noreferrer">CC BY 3.0</a>. Resized, cropped in display and composited with original design. No endorsement implied. Quiet is an original CSS illustration.</p><p>WhatsApp opens a suggested message; send it if you want us to respond. <a href="/policies/privacy">Privacy policy</a>.</p></div></details>
+</div>
+<!-- END GADDA_DREAMSCAPE_V4 -->
+
+
+
+
+
+
+
 
 <section id="gd-privacy" class="gd-privacy" hidden
          aria-label="Privacy preferences">
