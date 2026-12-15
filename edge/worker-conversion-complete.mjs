@@ -1,4 +1,5 @@
 import original from './worker-pre-conversion.mjs';
+import socialJPEG from './gadda-social-image.mjs';
 const ROOT='/edge-preview/gadda-pro', API=ROOT+'/__conversion';
 const HOME='https://gadda.store';
 const HEADERS={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
@@ -164,6 +165,32 @@ export async function home(req,env,ctx,supplied){
 }
 export default {async fetch(req,env,ctx){const u=new URL(req.url);if(u.hostname!=='gadda.store')return original.fetch(req,env,ctx);
  try{
+
+  // GADDA_DIRECT_SOCIAL_IMAGE_V1
+  if(u.pathname===ROOT+'/og-gadda-pro.jpg'){
+    if(!['GET','HEAD'].includes(req.method)){
+      return new Response('Method not allowed',{status:405});
+    }
+
+    const bytes=Uint8Array.from(
+      atob(socialJPEG), c=>c.charCodeAt(0)
+    );
+
+    return new Response(
+      req.method==='HEAD'?null:bytes,
+      {
+        status:200,
+        headers:{
+          'Content-Type':'image/jpeg',
+          'Content-Length':String(bytes.byteLength),
+          'Cache-Control':'public, max-age=300',
+          'X-Content-Type-Options':'nosniff',
+          'Content-Disposition':'inline'
+        }
+      }
+    );
+  }
+
   if(u.pathname===API+'/popup.js'&&req.method==='GET')return new Response(client(env.CONVERSION_SITE_KEY||''),{headers:{...HEADERS,'Content-Type':'application/javascript; charset=utf-8'}});
   if(u.pathname===API+'/popup.css'&&req.method==='GET')return new Response(css,{headers:{...HEADERS,'Content-Type':'text/css; charset=utf-8'}});
   if(u.pathname===API+'/config'&&req.method==='GET')
